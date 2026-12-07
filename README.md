@@ -5,6 +5,8 @@ Next.js app with a mocked API.
 
 **Demo:** <https://sntxerror.github.io/meeting-rooms/>
 
+**Storybook:** <https://sntxerror.github.io/meeting-rooms/storybook/>
+
 ## Run
 
 Requires Node.js ≥ 22.12 (`.nvmrc` pins 24).
@@ -106,7 +108,8 @@ See `.env.example`. After upgrading MSW, run `npx msw init public`.
 ## Deployment
 
 `.github/workflows/ci.yml` checks every pull request. A push to `main` also
-builds with the Pages base path and deploys to GitHub Pages.
+builds with the Pages base path and deploys to GitHub Pages: the app at the root
+and Storybook under `/storybook/`.
 
 ## Status
 

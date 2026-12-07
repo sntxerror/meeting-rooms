@@ -33,7 +33,6 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
-      - run: npm run build-storybook
 
       # Provides the "/<repo>" prefix, or an empty one for a custom domain.
       - id: pages
@@ -42,6 +41,8 @@ jobs:
       - run: npm run build
         env:
           NEXT_PUBLIC_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+      # Published at "/storybook". Must follow the app build, which clears out/.
+      - run: npm run build-storybook -- --output-dir out/storybook
       - if: env.IS_DEPLOY == 'true'
         uses: actions/upload-pages-artifact@v5
         with:

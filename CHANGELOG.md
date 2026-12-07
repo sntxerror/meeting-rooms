@@ -2,6 +2,12 @@
 
 Notable changes to the project, newest first.
 
+## 2026-12-07: Storybook on GitHub Pages
+
+### Added
+
+- Storybook is deployed together with the app, under `/storybook/`.
+
 ## 2026-12-07: Booking rules and data layer
 
 ### Added
