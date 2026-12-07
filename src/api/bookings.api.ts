@@ -1,7 +1,6 @@
 import type { Booking, BookingDraft } from "@/domain/booking/booking.types";
 import { request } from "./http";
 
-/** The only module that knows the endpoint layout. */
 export const bookingsApi = {
   list: (date: string, signal?: AbortSignal) =>
     request<Booking[]>(`/bookings?date=${encodeURIComponent(date)}`, { signal }),
@@ -12,7 +11,10 @@ export const bookingsApi = {
   update: (id: string, patch: Partial<BookingDraft>) =>
     request<Booking>(`/bookings/${encodeURIComponent(id)}`, {
       method: "PATCH",
-      body: JSON.stringify(patch),
+      // JSON drops `undefined`, so a cleared title is sent as an empty string.
+      body: JSON.stringify(
+        "title" in patch ? { ...patch, title: patch.title ?? "" } : patch,
+      ),
     }),
 
   remove: (id: string) =>

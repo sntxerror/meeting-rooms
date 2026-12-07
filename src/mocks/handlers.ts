@@ -2,9 +2,19 @@ import { http, HttpResponse } from "msw/http";
 import { delay } from "msw/utils/delay";
 import type { ApiErrorBody } from "@/api/api.types";
 import { BookingRuleCode } from "@/domain/booking/booking.enums";
-import { validateBooking } from "@/domain/booking/booking.rules";
-import type { BookingDraft, BookingViolation } from "@/domain/booking/booking.types";
+import {
+  isBookingLocked,
+  lockedViolation,
+  validateBooking,
+} from "@/domain/booking/booking.rules";
+import type {
+  Booking,
+  BookingDraft,
+  BookingViolation,
+} from "@/domain/booking/booking.types";
+import { isValidDate } from "@/domain/booking/time";
 import { db } from "./db";
+import { mockScenarios } from "./scenarios";
 
 /** Artificial latency keeps loading states visible; tests skip it. */
 const LATENCY_MS = process.env.NODE_ENV === "test" ? 0 : 400;
@@ -19,7 +29,9 @@ const errorResponse = (
   violations?: BookingViolation[],
 ) => HttpResponse.json<ApiErrorBody>({ message, violations }, { status });
 
-const notFound = () => errorResponse(404, "Бронь не найдена");
+const notFound = () => errorResponse(404, "Booking not found");
+const invalidBody = () => errorResponse(400, "Invalid request body");
+const locked = () => errorResponse(422, lockedViolation.message, [lockedViolation]);
 
 async function readJsonObject(request: Request): Promise<Record<string, unknown> | null> {
   const body: unknown = await request.json().catch(() => null);
@@ -55,39 +67,52 @@ function rejectInvalid(draft: BookingDraft, editingId?: string) {
   return errorResponse(isConflict ? 409 : 422, first.message, violations);
 }
 
+/** Validates a write, including a race lost to "another user" when simulated. */
+function rejectWrite(draft: BookingDraft, current?: Booking) {
+  const rejection = rejectInvalid(draft, current?.id);
+  if (rejection) return rejection;
+
+  mockScenarios.runConcurrentBooking(draft, current);
+  return rejectInvalid(draft, current?.id);
+}
+
 export const handlers = [
   http.get(COLLECTION, async ({ request }) => {
     await delay(LATENCY_MS);
     const date = new URL(request.url).searchParams.get("date");
-    if (!date) return errorResponse(400, "Не указана дата");
+    if (!date || !isValidDate(date)) {
+      return errorResponse(400, "A valid date (YYYY-MM-DD) is required");
+    }
     return HttpResponse.json(db.listByDate(date));
   }),
 
   http.post(COLLECTION, async ({ request }) => {
     await delay(LATENCY_MS);
     const body = await readJsonObject(request);
-    if (!body) return errorResponse(400, "Некорректное тело запроса");
+    if (!body) return invalidBody();
 
     const draft = toDraft(body);
-    return rejectInvalid(draft) ?? HttpResponse.json(db.create(draft), { status: 201 });
+    return rejectWrite(draft) ?? HttpResponse.json(db.create(draft), { status: 201 });
   }),
 
   http.patch<{ id: string }>(ITEM, async ({ request, params }) => {
     await delay(LATENCY_MS);
     const current = db.findById(params.id);
     if (!current) return notFound();
+    // Checked on the stored booking: moving it to the future must not unlock it.
+    if (isBookingLocked(current, new Date())) return locked();
     const body = await readJsonObject(request);
-    if (!body) return errorResponse(400, "Некорректное тело запроса");
+    if (!body) return invalidBody();
 
     const draft = toDraft({ ...current, ...body });
-    return (
-      rejectInvalid(draft, current.id) ?? HttpResponse.json(db.update(current.id, draft))
-    );
+    return rejectWrite(draft, current) ?? HttpResponse.json(db.update(current.id, draft));
   }),
 
   http.delete<{ id: string }>(ITEM, async ({ params }) => {
     await delay(LATENCY_MS);
-    if (!db.findById(params.id)) return notFound();
+    const current = db.findById(params.id);
+    if (!current) return notFound();
+    if (isBookingLocked(current, new Date())) return locked();
     db.remove(params.id);
     return new HttpResponse(null, { status: 204 });
   }),

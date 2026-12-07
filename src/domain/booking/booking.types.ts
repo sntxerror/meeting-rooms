@@ -30,3 +30,6 @@ export type BookingRule = {
 };
 
 export type BookingViolation = Pick<BookingRule, "code" | "field" | "message">;
+
+/** First message per form field. */
+export type BookingFieldErrors = Partial<Record<keyof BookingDraft, string>>;

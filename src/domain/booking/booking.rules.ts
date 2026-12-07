@@ -6,36 +6,42 @@ import {
 } from "./booking.constants";
 import { BookingRuleCode } from "./booking.enums";
 import type {
+  Booking,
   BookingDraft,
+  BookingFieldErrors,
   BookingRule,
   BookingValidationContext,
   BookingViolation,
 } from "./booking.types";
-import { isOverlapping, isValidDate, isValidTime, toMinutes } from "./time";
+import { isOverlapping, isValidDate, isValidTime, toMinutes, toTime } from "./time";
 
 const duration = ({ start, end }: BookingDraft) => toMinutes(end) - toMinutes(start);
 
 const isOutsideWorkday = (time: string) =>
   toMinutes(time) < toMinutes(WORKDAY_START) || toMinutes(time) > toMinutes(WORKDAY_END);
 
+/** Local time. A slot starting exactly now has not started yet. */
+const hasStarted = (date: string, time: string, now: Date) =>
+  new Date(`${date}T${time}`) < now;
+
 /** Checked first: the business rules below assume well-formed input. */
 const formatRules: readonly BookingRule[] = [
   {
     code: BookingRuleCode.InvalidDate,
     field: "date",
-    message: "Укажите дату",
+    message: "Enter a valid date",
     isViolated: ({ date }) => !isValidDate(date),
   },
   {
     code: BookingRuleCode.InvalidStart,
     field: "start",
-    message: "Укажите время начала",
+    message: "Enter a valid start time",
     isViolated: ({ start }) => !isValidTime(start),
   },
   {
     code: BookingRuleCode.InvalidEnd,
     field: "end",
-    message: "Укажите время окончания",
+    message: "Enter a valid end time",
     isViolated: ({ end }) => !isValidTime(end),
   },
 ];
@@ -44,44 +50,46 @@ const businessRules: readonly BookingRule[] = [
   {
     code: BookingRuleCode.StartOutsideWorkday,
     field: "start",
-    message: `Начало должно быть в пределах ${WORKDAY_START}–${WORKDAY_END}`,
+    message: `Start must be within ${WORKDAY_START}–${WORKDAY_END}`,
     isViolated: ({ start }) => isOutsideWorkday(start),
   },
   {
     code: BookingRuleCode.EndOutsideWorkday,
     field: "end",
-    message: `Окончание должно быть в пределах ${WORKDAY_START}–${WORKDAY_END}`,
+    message: `End must be within ${WORKDAY_START}–${WORKDAY_END}`,
     isViolated: ({ end }) => isOutsideWorkday(end),
   },
   {
     code: BookingRuleCode.StartNotBeforeEnd,
     field: "end",
-    message: "Окончание должно быть позже начала",
+    message: "End must be later than start",
     isViolated: (draft) => duration(draft) <= 0,
   },
   {
     code: BookingRuleCode.TooShort,
     field: "end",
-    message: `Минимальная длительность — ${MIN_DURATION_MINUTES} минут`,
+    message: `Minimum duration is ${MIN_DURATION_MINUTES} minutes`,
     isViolated: (draft) => duration(draft) > 0 && duration(draft) < MIN_DURATION_MINUTES,
   },
   {
     code: BookingRuleCode.TooLong,
     field: "end",
-    message: `Максимальная длительность — ${MAX_DURATION_MINUTES / 60} часа`,
+    message: `Maximum duration is ${MAX_DURATION_MINUTES / 60} hours`,
     isViolated: (draft) => duration(draft) > MAX_DURATION_MINUTES,
   },
   {
     code: BookingRuleCode.InPast,
     field: "start",
-    message: "Нельзя бронировать прошедшее время",
-    isViolated: ({ date, start }, { now }) => new Date(`${date}T${start}`) < now,
+    message: "Cannot book time in the past",
+    isViolated: ({ date, start }, { now }) => hasStarted(date, start, now),
   },
   {
     code: BookingRuleCode.Overlap,
     field: "start",
-    message: "Это время пересекается с другой бронью",
+    message: "This time overlaps another booking",
+    // An empty or reversed range is reported by StartNotBeforeEnd alone.
     isViolated: (draft, { existing, editingId }) =>
+      duration(draft) > 0 &&
       existing.some(
         (booking) =>
           booking.id !== editingId &&
@@ -110,4 +118,35 @@ export function validateBooking(
   return formatViolations.length > 0
     ? formatViolations
     : applyRules(businessRules, draft, context);
+}
+
+export function toFieldErrors(
+  violations: readonly BookingViolation[],
+): BookingFieldErrors {
+  const errors: BookingFieldErrors = {};
+  for (const { field, message } of violations) errors[field] ??= message;
+  return errors;
+}
+
+/** A booking that has started can be neither edited nor deleted. */
+export function isBookingLocked(
+  booking: Pick<Booking, "date" | "start">,
+  now: Date,
+): boolean {
+  return hasStarted(booking.date, booking.start, now);
+}
+
+export const lockedViolation: BookingViolation = {
+  code: BookingRuleCode.Locked,
+  field: "date",
+  message: "Past bookings cannot be changed",
+};
+
+/**
+ * Whether the day still has time for a new booking, ignoring existing ones.
+ * False for past dates, and for today once the last possible start has passed.
+ */
+export function isDateBookable(date: string, now: Date): boolean {
+  const latestStart = toTime(toMinutes(WORKDAY_END) - MIN_DURATION_MINUTES);
+  return isValidDate(date) && !hasStarted(date, latestStart, now);
 }

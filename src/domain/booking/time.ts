@@ -16,6 +16,11 @@ export function toMinutes(time: string): number {
   return hours * 60 + minutes;
 }
 
+export function toTime(minutes: number): string {
+  const hours = String(Math.floor(minutes / 60)).padStart(2, "0");
+  return `${hours}:${String(minutes % 60).padStart(2, "0")}`;
+}
+
 /** Local calendar date. `Date#toISOString` would shift it to UTC. */
 export function toISODate(date: Date): string {
   const year = date.getFullYear();

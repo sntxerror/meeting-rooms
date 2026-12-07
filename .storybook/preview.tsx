@@ -1,6 +1,7 @@
 import type { Preview } from "@storybook/nextjs-vite";
 import { worker } from "../src/mocks/browser";
 import { db } from "../src/mocks/db";
+import { mockScenarios } from "../src/mocks/scenarios";
 import { AppProviders } from "../src/providers/AppProviders";
 import "../src/app/globals.css";
 
@@ -15,6 +16,7 @@ const preview: Preview = {
   },
   beforeEach() {
     db.reset();
+    mockScenarios.reset();
     return () => worker.resetHandlers();
   },
   decorators: [

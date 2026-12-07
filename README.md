@@ -42,6 +42,7 @@ src/
   app/          routes, root layout, global CSS
   components/   UI, one folder per component
   hooks/        data hooks (UI ↔ API)
+  i18n/         Russian text for error codes
   api/          HTTP client and bookings endpoints
   domain/       booking types, time helpers, validation rules (pure TypeScript)
   mocks/        MSW handlers, in-memory store, seed data
@@ -54,18 +55,43 @@ components → hooks → api → fetch ──► MSW handlers → in-memory stor
       └──────────► domain rules ◄──────────┘
 ```
 
-- **Replaceable backend.** UI code only calls `src/api/`. To use a real server,
-  set `NEXT_PUBLIC_API_MOCKING=disabled` and `NEXT_PUBLIC_API_URL`.
-- **One set of rules.** `domain/booking/booking.rules.ts` is a declarative array
-  used by the mock server now and by the booking form later.
-- **API contract.** `GET /api/bookings?date=`, `POST /api/bookings`,
-  `PATCH /api/bookings/:id`, `DELETE /api/bookings/:id`. A pure overlap returns
-  `409`, other rule violations `422`.
+- **Replaceable backend.** UI code reaches the server only through `src/api/`
+  (via the hooks). To use a real one, set `NEXT_PUBLIC_API_MOCKING=disabled`
+  and `NEXT_PUBLIC_API_URL`.
+- **One set of rules.** `domain/booking/booking.rules.ts` holds a declarative
+  array used by the mock server and, next, by the booking form.
 - **Component files.** `Name.tsx`, `Name.module.css`, `Name.stories.tsx`,
   `Name.types.ts`, `Name.enums.ts` (the last two when needed; ESLint enforces it).
 - **Seed data** is relative to today: touching bookings, minimum and maximum
-  durations, an untitled booking at the end of the day, and one yesterday.
+  durations, both ends of the workday, an untitled booking, one yesterday, and
+  two tomorrow so something stays editable late in the day.
   Data lives in memory and resets on reload.
+
+## API contract and rules
+
+| Request                    | Success | Errors                     |
+| -------------------------- | ------- | -------------------------- |
+| `GET /api/bookings?date=`  | `200`   | `400`                      |
+| `POST /api/bookings`       | `201`   | `400`, `409`, `422`        |
+| `PATCH /api/bookings/:id`  | `200`   | `400`, `404`, `409`, `422` |
+| `DELETE /api/bookings/:id` | `204`   | `404`, `422`               |
+
+Errors are `{ message, violations? }` in English; each violation has a `code`,
+a `field` and a `message`. `409` means the only problem is an overlap.
+
+Interpretations of the assignment:
+
+- Bookings are within 09:00–18:00, last 30 minutes to 2 hours, and may touch
+  but not overlap. There is no fixed slot grid.
+- A slot is past once its start time has gone by.
+- A booking that has started, including one in progress, cannot be edited or
+  deleted (`422`, `BOOKING_LOCKED`). Upcoming ones can.
+- API and error messages are English. The UI is Russian for now and translates
+  errors by violation `code` (by HTTP status when there is none).
+
+**Simulating a surprise conflict:** open the app with `?mock=conflict`. The first
+create (or move to another time) then returns `409`, and "another user's"
+booking appears in that slot.
 
 ## Configuration
 
@@ -84,10 +110,11 @@ builds with the Pages base path and deploys to GitHub Pages.
 
 ## Status
 
-Done: project setup, CI/CD, mock API with all four endpoints, validation rules,
-and a read-only prototype (date picker, list, loading, empty and error states).
+Done: project setup, CI/CD, mock API, validation rules, data hooks for reading
+and writing (including conflict handling), their tests, and a read-only
+prototype (date picker, list, loading, empty and error states).
 
-Not done yet: create, edit and delete UI; time selection and form validation;
-conflict handling in the UI; full business-logic tests.
+Not done yet: the create, edit and delete UI (time selection, form validation
+messages, disabled states for past time and locked bookings, conflict message).
 
 Time spent: _to be filled in._

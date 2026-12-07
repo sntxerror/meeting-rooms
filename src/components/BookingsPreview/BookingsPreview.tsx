@@ -9,6 +9,7 @@ import { BookingList } from "@/components/BookingList";
 import { BookingListStatus } from "@/components/BookingList/BookingList.enums";
 import { toISODate } from "@/domain/booking/time";
 import { useBookings } from "@/hooks/useBookings";
+import { getErrorMessage } from "@/i18n/errorMessages";
 import styles from "./BookingsPreview.module.css";
 import type { BookingsPreviewProps } from "./BookingsPreview.types";
 
@@ -42,7 +43,7 @@ export function BookingsPreview({ initialDate }: BookingsPreviewProps) {
         <BookingList
           status={status}
           bookings={bookings}
-          errorMessage={error ?? undefined}
+          errorMessage={error ? getErrorMessage(error) : undefined}
           onRetry={reload}
         />
       </Card>

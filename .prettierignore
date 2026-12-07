@@ -10,3 +10,5 @@ public/mockServiceWorker.js
 AGENTS.md
 # Local-only file, not part of the repository
 ASSIGNMENT.md
+# Verbatim chat export
+.chat/

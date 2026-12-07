@@ -17,7 +17,10 @@ export const ServerError: Story = {
   beforeEach() {
     worker.use(
       http.get("*/api/bookings", () =>
-        HttpResponse.json({ message: "Сервер временно недоступен" }, { status: 500 }),
+        HttpResponse.json(
+          { message: "Service temporarily unavailable" },
+          { status: 500 },
+        ),
       ),
     );
   },
