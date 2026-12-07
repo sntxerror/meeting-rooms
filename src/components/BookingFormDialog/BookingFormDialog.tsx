@@ -28,6 +28,12 @@ import { getErrorMessage, localizeViolations } from "@/i18n/errorMessages";
 import styles from "./BookingFormDialog.module.css";
 import { toSelectorOptions } from "./BookingFormDialog.options";
 import type { BookingFormDialogProps } from "./BookingFormDialog.types";
+import { useLocale, useMessages } from "@/i18n/LocaleProvider";
+import { defineMessages } from "@/i18n/messages";
+import en from "./en.json";
+import ru from "./ru.json";
+
+const messages = defineMessages({ en, ru });
 
 export function BookingFormDialog({
   initial,
@@ -38,6 +44,8 @@ export function BookingFormDialog({
   onSettled,
   isInline,
 }: BookingFormDialogProps) {
+  const locale = useLocale();
+  const t = useMessages(messages);
   const [draft, setDraft] = useState(initial);
   const [isChecked, setChecked] = useState(false);
   const formId = useId();
@@ -54,7 +62,10 @@ export function BookingFormDialog({
   const violations = isChecked ? validate(now) : [];
   // Client checks reflect the current input; the server's answer fills the gaps.
   const errors = toFieldErrors(
-    localizeViolations(violations.length > 0 ? violations : (error?.violations ?? [])),
+    localizeViolations(
+      violations.length > 0 ? violations : (error?.violations ?? []),
+      locale,
+    ),
   );
   const status = (field: keyof BookingDraft) =>
     errors[field] ? { type: "error" as const, message: errors[field] } : undefined;
@@ -81,7 +92,7 @@ export function BookingFormDialog({
     if (isSaved) onSaved(clean);
   }
 
-  const heading = bookingId ? "Редактирование брони" : "Новая бронь";
+  const heading = bookingId ? t.editHeading : t.newHeading;
 
   return (
     <Dialog
@@ -105,19 +116,17 @@ export function BookingFormDialog({
               {error && (
                 <Banner
                   status="error"
-                  title={
-                    error.isConflict ? "Это время уже занято" : "Не удалось сохранить"
-                  }
+                  title={error.isConflict ? t.conflictTitle : t.failureTitle}
                   description={
                     error.isConflict
-                      ? "Список броней обновлён, а ваши данные сохранены. Выберите другое время."
-                      : getErrorMessage(error)
+                      ? t.conflictDescription
+                      : getErrorMessage(error, locale)
                   }
                 />
               )}
               <FormLayout>
                 <DateInput
-                  label="Дата"
+                  label={t.date}
                   value={(draft.date || undefined) as ISODateString | undefined}
                   min={toISODate(now) as ISODateString}
                   onChange={(value) => change({ date: value ?? "" })}
@@ -127,7 +136,7 @@ export function BookingFormDialog({
                 />
                 <div className={styles.times}>
                   <Selector
-                    label="Начало"
+                    label={t.start}
                     options={toSelectorOptions(
                       getStartOptions(draft.date, context),
                       draft.start,
@@ -142,7 +151,7 @@ export function BookingFormDialog({
                     width="100%"
                   />
                   <Selector
-                    label="Окончание"
+                    label={t.end}
                     options={toSelectorOptions(
                       getEndOptions(draft.date, draft.start, context),
                       draft.end,
@@ -156,14 +165,14 @@ export function BookingFormDialog({
                   />
                 </div>
                 <TextInput
-                  label="Название"
+                  label={t.title}
                   isOptional
                   value={draft.title ?? ""}
                   onChange={(title) => change({ title })}
                   width="100%"
                 />
                 <TextArea
-                  label="Описание"
+                  label={t.description}
                   isOptional
                   rows={4}
                   value={draft.description ?? ""}
@@ -179,7 +188,7 @@ export function BookingFormDialog({
             <div className={styles.actions}>
               {bookingId && onDelete && (
                 <Button
-                  label="Удалить"
+                  label={t.delete}
                   variant="destructive"
                   icon={<Trash2 aria-hidden size={16} />}
                   isDisabled={isSubmitting}
@@ -187,9 +196,9 @@ export function BookingFormDialog({
                   className={styles.delete}
                 />
               )}
-              <Button label="Отмена" isDisabled={isSubmitting} onClick={onClose} />
+              <Button label={t.cancel} isDisabled={isSubmitting} onClick={onClose} />
               <Button
-                label={bookingId ? "Сохранить" : "Забронировать"}
+                label={bookingId ? t.save : t.create}
                 type="submit"
                 form={formId}
                 variant="primary"

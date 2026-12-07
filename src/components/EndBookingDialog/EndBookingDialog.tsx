@@ -2,8 +2,14 @@
 
 import { AlertDialog } from "@astryxdesign/core/AlertDialog";
 import { getEarlyEnd } from "@/domain/booking/booking.rules";
-import { UNTITLED } from "@/lib/timeline/format";
+import { getUntitled } from "@/lib/timeline/format";
 import type { EndBookingDialogProps } from "./EndBookingDialog.types";
+import { useLocale, useMessages } from "@/i18n/LocaleProvider";
+import { defineMessages, format } from "@/i18n/messages";
+import en from "./en.json";
+import ru from "./ru.json";
+
+const messages = defineMessages({ en, ru });
 
 export function EndBookingDialog({
   booking,
@@ -13,18 +19,23 @@ export function EndBookingDialog({
   onConfirm,
   isInline,
 }: EndBookingDialogProps) {
+  const locale = useLocale();
+  const t = useMessages(messages);
   return (
     <AlertDialog
       isOpen={booking !== null}
       onOpenChange={(isOpen) => !isOpen && !isEnding && onCancel()}
-      title="Отменить встречу?"
+      title={t.title}
       description={
         booking
-          ? `«${booking.title ?? UNTITLED}» останется на таймлайне, но закончится в ${getEarlyEnd(booking, now)}. Переговорная освободится.`
+          ? format(t.description, {
+              title: booking.title ?? getUntitled(locale),
+              time: getEarlyEnd(booking, now),
+            })
           : ""
       }
-      actionLabel="Отменить встречу"
-      cancelLabel="Не отменять"
+      actionLabel={t.confirm}
+      cancelLabel={t.cancel}
       isActionLoading={isEnding}
       onAction={() => booking && onConfirm(booking)}
       isInline={isInline}

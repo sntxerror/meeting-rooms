@@ -1,0 +1,8 @@
+/* Centred on the screen, not in what the header leaves; clicks pass through. */
+.loading {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}

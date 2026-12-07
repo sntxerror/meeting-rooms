@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { fn } from "storybook/test";
 import { ApiError } from "@/api/errors";
-import { ROOM_NAME } from "@/domain/booking/booking.constants";
+import scheduler from "@/components/BookingScheduler/en.json";
 import { rangeAround } from "@/lib/timeline/range";
 import { windowAround } from "@/lib/timeline/scale";
 import { NOW, TODAY } from "@/test/clock.constants";
@@ -24,7 +24,7 @@ const meta = {
   component: BookingTimeline,
   tags: ["autodocs"],
   args: {
-    roomName: ROOM_NAME,
+    roomName: scheduler.roomName,
     range: rangeAround(TODAY),
     days,
     now: NOW,

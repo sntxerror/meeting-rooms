@@ -1,12 +1,13 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { upcoming } from "@/test/fixtures";
+import { renderInRussian } from "@/test/render";
 import { BookingBlock } from "./BookingBlock";
 import { BookingBlockStatus } from "./BookingBlock.enums";
 
 function press(pointerType: string, edge?: string) {
   const onDragStart = vi.fn();
-  render(
+  renderInRussian(
     <BookingBlock
       booking={upcoming}
       status={BookingBlockStatus.Upcoming}
@@ -39,7 +40,7 @@ describe("BookingBlock", () => {
   });
 
   it("offers no edges on a booking that has started", () => {
-    render(
+    renderInRussian(
       <BookingBlock
         booking={upcoming}
         status={BookingBlockStatus.Ongoing}

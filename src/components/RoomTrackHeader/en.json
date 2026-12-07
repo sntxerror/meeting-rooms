@@ -1,0 +1,5 @@
+{
+  "closed": "Closed",
+  "busy": "Busy until {time}",
+  "free": "Free until {time}"
+}

@@ -1,0 +1,11 @@
+{
+  "show": "Show legend",
+  "hide": "Hide legend",
+  "label": "Legend",
+  "free": "Free",
+  "off": "Non-working hours",
+  "upcoming": "Upcoming booking",
+  "ongoing": "In progress",
+  "past": "Past",
+  "now": "Current time"
+}

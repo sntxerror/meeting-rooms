@@ -1,48 +1,35 @@
 import type { ApiError } from "@/api/errors";
-import {
-  MAX_DURATION_MINUTES,
-  MIN_DURATION_MINUTES,
-  WORKDAY_END,
-  WORKDAY_START,
-} from "@/domain/booking/booking.constants";
+import { apiMessages } from "@/api/messages";
 import { BookingRuleCode } from "@/domain/booking/booking.enums";
+import { getViolationMessage } from "@/domain/booking/booking.messages";
 import type { BookingViolation } from "@/domain/booking/booking.types";
-
-/** Russian UI text per rule. `Record` makes a missing translation a type error. */
-export const violationMessages: Record<BookingRuleCode, string> = {
-  [BookingRuleCode.InvalidDate]: "Укажите дату",
-  [BookingRuleCode.InvalidStart]: "Укажите время начала",
-  [BookingRuleCode.InvalidEnd]: "Укажите время окончания",
-  [BookingRuleCode.StartOutsideWorkday]: `Начало должно быть в пределах ${WORKDAY_START}–${WORKDAY_END}`,
-  [BookingRuleCode.EndOutsideWorkday]: `Окончание должно быть в пределах ${WORKDAY_START}–${WORKDAY_END}`,
-  [BookingRuleCode.StartNotBeforeEnd]: "Окончание должно быть позже начала",
-  [BookingRuleCode.TooShort]: `Минимальная длительность — ${MIN_DURATION_MINUTES} минут`,
-  [BookingRuleCode.TooLong]: `Максимальная длительность — ${MAX_DURATION_MINUTES / 60} часа`,
-  [BookingRuleCode.InPast]: "Нельзя бронировать прошедшее время",
-  [BookingRuleCode.Overlap]: "Это время пересекается с другой бронью",
-  [BookingRuleCode.Locked]: "Прошедшие брони нельзя изменить",
-  [BookingRuleCode.NotOngoing]: "Отменить можно только идущую встречу",
-};
+import type { Locale } from "./config";
+import { format } from "./messages";
 
 export function localizeViolations(
   violations: readonly BookingViolation[],
+  locale: Locale,
 ): BookingViolation[] {
   return violations.map((violation) => ({
     ...violation,
     // A real server may send a code this build does not know yet.
-    message: violationMessages[violation.code] ?? violation.message,
+    message: getViolationMessage(violation.code, locale) ?? violation.message,
   }));
 }
 
-function statusMessage(status: number): string {
-  if (status === 0) return "Не удалось связаться с сервером";
-  if (status < 400) return "Некорректный ответ сервера";
-  if (status === 404) return "Бронь не найдена";
-  if (status === 409) return violationMessages[BookingRuleCode.Overlap];
-  return `Ошибка сервера (${status})`;
+function statusMessage(status: number, locale: Locale): string {
+  const messages = apiMessages[locale];
+  if (status === 0) return messages.unreachable;
+  if (status < 400) return messages.invalidResponse;
+  if (status === 404) return messages.bookingNotFound;
+  if (status === 409) return getViolationMessage(BookingRuleCode.Overlap, locale)!;
+  return format(messages.serverError, { status });
 }
 
-export function getErrorMessage({ status, violations }: ApiError): string {
+export function getErrorMessage(
+  { status, violations }: ApiError,
+  locale: Locale,
+): string {
   const code = violations[0]?.code;
-  return (code && violationMessages[code]) || statusMessage(status);
+  return (code && getViolationMessage(code, locale)) || statusMessage(status, locale);
 }

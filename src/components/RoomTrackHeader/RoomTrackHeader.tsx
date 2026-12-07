@@ -5,18 +5,25 @@ import { RoomState } from "@/domain/booking/booking.enums";
 import type { RoomStatus } from "@/domain/booking/booking.types";
 import styles from "./RoomTrackHeader.module.css";
 import type { RoomTrackHeaderProps } from "./RoomTrackHeader.types";
+import { useMessages } from "@/i18n/LocaleProvider";
+import { defineMessages, format } from "@/i18n/messages";
+import en from "./en.json";
+import ru from "./ru.json";
 
-function describe(status: RoomStatus) {
+const messages = defineMessages({ en, ru });
+
+function describe(status: RoomStatus, t: (typeof messages)["en"]) {
   if (status.state === RoomState.Closed) {
-    return { variant: "neutral" as const, text: "Нерабочее время" };
+    return { variant: "neutral" as const, text: t.closed };
   }
   return status.state === RoomState.Busy
-    ? { variant: "error" as const, text: `Занята до ${status.until}` }
-    : { variant: "success" as const, text: `Свободна до ${status.until}` };
+    ? { variant: "error" as const, text: format(t.busy, { time: status.until }) }
+    : { variant: "success" as const, text: format(t.free, { time: status.until }) };
 }
 
 export function RoomTrackHeader({ name, status, className }: RoomTrackHeaderProps) {
-  const current = status && describe(status);
+  const t = useMessages(messages);
+  const current = status && describe(status, t);
 
   return (
     <div className={clsx(styles.root, className)}>

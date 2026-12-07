@@ -7,9 +7,15 @@ import { clsx } from "clsx";
 import { ChevronLeft, ChevronRight, CircleStop, Pencil, Trash2, X } from "lucide-react";
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { toMinutes } from "@/domain/booking/time";
-import { formatDay, formatDuration, UNTITLED } from "@/lib/timeline/format";
+import { formatDay, formatDuration, getUntitled } from "@/lib/timeline/format";
 import styles from "./BookingDetailsPanel.module.css";
 import type { BookingDetailsPanelProps } from "./BookingDetailsPanel.types";
+import { useLocale, useMessages } from "@/i18n/LocaleProvider";
+import { defineMessages } from "@/i18n/messages";
+import en from "./en.json";
+import ru from "./ru.json";
+
+const messages = defineMessages({ en, ru });
 
 export function BookingDetailsPanel({
   booking,
@@ -22,7 +28,9 @@ export function BookingDetailsPanel({
   onEnd,
   className,
 }: BookingDetailsPanelProps) {
-  const { date, start, end, title = UNTITLED, description } = booking;
+  const locale = useLocale();
+  const t = useMessages(messages);
+  const { date, start, end, title = getUntitled(locale), description } = booking;
   const titleId = useId();
   const ref = useRef<HTMLDivElement>(null);
 
@@ -85,7 +93,7 @@ export function BookingDetailsPanel({
           {title}
         </h2>
         <IconButton
-          label="Закрыть"
+          label={t.close}
           variant="ghost"
           icon={<X aria-hidden size={20} />}
           onClick={onClose}
@@ -93,8 +101,8 @@ export function BookingDetailsPanel({
       </div>
       <div className={styles.details}>
         <Text color="secondary">
-          {formatDay(date)}, {start}–{end} ·{" "}
-          {formatDuration(toMinutes(end) - toMinutes(start))}
+          {formatDay(date, locale)}, {start}–{end} ·{" "}
+          {formatDuration(toMinutes(end) - toMinutes(start), locale)}
         </Text>
         {description && (
           // Focusable so that the keyboard can scroll it; a new one per booking,
@@ -110,13 +118,13 @@ export function BookingDetailsPanel({
           {!isLocked && (
             <>
               <Button
-                label="Редактировать"
+                label={t.edit}
                 variant="primary"
                 icon={<Pencil aria-hidden size={20} />}
                 onClick={() => onEdit(booking)}
               />
               <Button
-                label="Удалить"
+                label={t.delete}
                 variant="destructive"
                 icon={<Trash2 aria-hidden size={20} />}
                 onClick={() => onDelete(booking)}
@@ -125,7 +133,7 @@ export function BookingDetailsPanel({
           )}
           {onEnd && (
             <Button
-              label="Отменить встречу"
+              label={t.end}
               icon={<CircleStop aria-hidden size={20} />}
               onClick={() => onEnd(booking)}
             />
@@ -134,7 +142,7 @@ export function BookingDetailsPanel({
       )}
       <span className={clsx(styles.arrow, styles.previous)}>
         <IconButton
-          label="Предыдущая встреча"
+          label={t.previous}
           size="sm"
           elevation="med"
           icon={<ChevronLeft aria-hidden size={20} />}
@@ -144,7 +152,7 @@ export function BookingDetailsPanel({
       </span>
       <span className={clsx(styles.arrow, styles.next)}>
         <IconButton
-          label="Следующая встреча"
+          label={t.next}
           size="sm"
           elevation="med"
           icon={<ChevronRight aria-hidden size={20} />}

@@ -20,6 +20,12 @@ import {
 } from "@/lib/timeline/scale";
 import styles from "./BookingTimeline.module.css";
 import type { BookingTimelineProps } from "./BookingTimeline.types";
+import { useLocale, useMessages } from "@/i18n/LocaleProvider";
+import { defineMessages } from "@/i18n/messages";
+import en from "./en.json";
+import ru from "./ru.json";
+
+const messages = defineMessages({ en, ru });
 
 export function BookingTimeline({
   roomName,
@@ -38,6 +44,8 @@ export function BookingTimeline({
   onMove,
   className,
 }: BookingTimelineProps) {
+  const locale = useLocale();
+  const t = useMessages(messages);
   const viewportRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
   const handledRequest = useRef<number | null>(null);
@@ -106,7 +114,7 @@ export function BookingTimeline({
     return {
       target: target as BookingDraft,
       problem: isChanged(booking, target)
-        ? localizeViolations(violations)[0]?.message
+        ? localizeViolations(violations, locale)[0]?.message
         : undefined,
     };
   }
@@ -136,7 +144,7 @@ export function BookingTimeline({
         className={styles.viewport}
         onScroll={handleScroll}
         role="region"
-        aria-label="Таймлайн броней"
+        aria-label={t.label}
         // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
         tabIndex={0}
       >

@@ -1,0 +1,6 @@
+{
+  "title": "Delete booking?",
+  "description": "“{title}”, {day}, {start}–{end}. This cannot be undone.",
+  "confirm": "Delete",
+  "cancel": "Cancel"
+}

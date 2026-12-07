@@ -1,0 +1,14 @@
+{
+  "INVALID_DATE": "Enter a valid date",
+  "INVALID_START": "Enter a valid start time",
+  "INVALID_END": "Enter a valid end time",
+  "START_OUTSIDE_WORKDAY": "Start must be within {from}–{to}",
+  "END_OUTSIDE_WORKDAY": "End must be within {from}–{to}",
+  "START_NOT_BEFORE_END": "End must be later than start",
+  "TOO_SHORT": "Minimum duration is {minDuration}",
+  "TOO_LONG": "Maximum duration is {maxDuration}",
+  "IN_PAST": "Cannot book time in the past",
+  "OVERLAP": "This time overlaps another booking",
+  "BOOKING_LOCKED": "Past bookings cannot be changed",
+  "NOT_ONGOING": "Only a meeting in progress can be cancelled"
+}

@@ -1,15 +1,16 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { BEFORE_WORK_WIDTH, HOUR_WIDTH } from "@/lib/timeline/scale";
 import { NOW, TOMORROW, freezeClock } from "@/test/clock";
 import { upcoming } from "@/test/fixtures";
+import { renderInRussian } from "@/test/render";
 import { TimelineDay } from "./TimelineDay";
 
 freezeClock();
 
 function setup() {
   const onCreate = vi.fn();
-  render(
+  renderInRussian(
     <TimelineDay
       date={TOMORROW}
       day={{

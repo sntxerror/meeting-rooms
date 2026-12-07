@@ -41,11 +41,11 @@ plugins in `eslint-config-next` do not support the newer majors yet.
 
 ```
 src/
-  app/          routes, root layout, global CSS
+  app/          routes per language, root layouts, global CSS
   components/   UI, one folder per component
   hooks/        data hooks (UI ↔ API), drag and clock
   lib/          timeline geometry and display formatting (pure TypeScript)
-  i18n/         Russian text for error codes
+  i18n/         locales, dictionary helpers, error translation
   api/          HTTP client and bookings endpoints
   domain/       booking types, time helpers, validation rules (pure TypeScript)
   mocks/        MSW handlers, in-memory store, seed data
@@ -64,38 +64,57 @@ components → hooks → api → fetch ──► MSW handlers → in-memory stor
 - **One set of rules.** `domain/booking/booking.rules.ts` holds a declarative
   array used by the mock server, the booking form and drag and drop.
 - **Component files.** `Name.tsx`, `Name.module.css`, `Name.stories.tsx`,
-  `Name.types.ts`, `Name.enums.ts` (the last two when needed; ESLint enforces it).
+  `Name.types.ts`, `Name.enums.ts` (the last two when needed; ESLint enforces it),
+  and `en.json` / `ru.json` for its text.
 - **Seed data** is relative to today and spans from three days back to five days
   ahead, with the day after tomorrow left free. It includes touching bookings,
   minimum and maximum durations, both ends of the workday and an untitled
   booking. Data lives in memory and resets on reload.
 
+## Languages
+
+The app is in English (`/en/`) and Russian (`/ru/`), switched in the header. It
+follows the Next.js [internationalization
+guide](https://nextjs.org/docs/app/guides/internationalization): an `app/[lang]`
+segment prerendered with `generateStaticParams`. The `i18n` option of
+`next.config` does not work with a static export.
+
+- `/` redirects in the browser to the language chosen before. Without one, a
+  browser whose primary language is Russian gets Russian, and any other English.
+- Text lives next to the code that uses it, in `en.json` and `ru.json`. A test
+  checks that both have the same keys and placeholders.
+- Switching does not reload the page, so bookings are kept, but the timeline
+  goes back to today.
+- Booking titles and descriptions, including the sample ones, are data and are
+  not translated.
+
 ## Using the timeline
 
 The room is one horizontal track, like in an audio editor. Hours outside the
 workday are compressed and hatched, past time is shaded, and a red line marks
-the current time. "Сегодня" (and opening the page) puts that line 30% from the
-left edge, so most of the view shows what is still ahead.
+the current time. "Today" (and opening the page) puts that line 30% from the
+left edge, so most of the view shows what is still ahead. Labels below are the
+English ones.
 
-| Action     | How                                                                             |
-| ---------- | ------------------------------------------------------------------------------- |
-| Other days | scroll (wheel, trackpad, swipe, arrow keys), arrow buttons, "Сегодня", calendar |
-| Create     | "Новая бронь", or click free time on the track                                  |
-| Details    | hover, focus or tap a booking; on narrow screens it covers the timeline         |
-| Edit       | pencil icon, double-click, or Enter                                             |
-| Close form | "Отмена", Escape, or a click outside it; unsaved input is dropped               |
-| Delete     | trash icon, Delete key, or the edit form; always asks first                     |
-| Cancel     | for a meeting in progress: its card, or the Delete key; asks first              |
-| Move       | mouse drag, snapped to 15 minutes, also across days; Escape cancels             |
-| Resize     | mouse drag of a side edge: 15-minute steps, 30 minutes to 2 hours               |
+| Action     | How                                                                           |
+| ---------- | ----------------------------------------------------------------------------- |
+| Other days | scroll (wheel, trackpad, swipe, arrow keys), arrow buttons, "Today", calendar |
+| Create     | "New booking", or click free time on the track                                |
+| Details    | hover, focus or tap a booking; on narrow screens it covers the timeline       |
+| Edit       | pencil icon, double-click, or Enter                                           |
+| Close form | "Cancel", Escape, or a click outside it; unsaved input is dropped             |
+| Delete     | trash icon, Delete key, or the edit form; always asks first                   |
+| Cancel     | for a meeting in progress: its card, or the Delete key; asks first            |
+| Move       | mouse drag, snapped to 15 minutes, also across days; Escape cancels           |
+| Resize     | mouse drag of a side edge: 15-minute steps, 30 minutes to 2 hours             |
 
 Start and end are picked from lists in 15-minute steps, with taken and past
-times disabled. On narrow screens "Новая бронь" becomes a floating "+" button.
+times disabled. On narrow screens "New booking" becomes a floating "+" button.
 It always works: from a past day or today it offers today, or tomorrow once today
 is full or over. The legend is hidden until asked for.
 
-Scrolling covers a week back and a week ahead. "Прошлые дни" and "Показать
-больше" at the ends add more, until "Сегодня" restores the limits. The calendar
+Scrolling covers a week back and a week ahead. "Past days" and "Show more" at
+the ends add more, until "Today" restores the limits. The calendar
 jumps to any date.
 
 Dragging and resizing are off on touch screens, so that they never compete with
@@ -129,8 +148,8 @@ Interpretations of the assignment:
 - A meeting in progress can be cancelled. It stays on record and ends at the
   server's current time (`422`, `NOT_ONGOING` otherwise), which may make it
   shorter than the 30-minute minimum.
-- API and error messages are English. The UI is Russian for now and translates
-  errors by violation `code` (by HTTP status when there is none).
+- API messages are English. The UI translates errors by violation `code` (by
+  HTTP status when there is none).
 
 **Simulating a surprise conflict:** open the app with `?mock=conflict`. The first
 create (or move to another time) then returns `409`, and "another user's"
@@ -162,9 +181,8 @@ and Storybook under `/storybook/`.
 Done: project setup, CI/CD, mock API, validation rules, and the timeline UI with
 create, edit, delete, cancel, drag and drop and resizing; loading, empty, error
 and submitting states; conflict handling; disabled states for past time and
-started bookings; tests and Storybook stories.
+started bookings; English and Russian; tests and Storybook stories.
 
-Not done: keyboard-only moving and resizing on the track, more than one room, and
-a final choice of UI language.
+Not done: keyboard-only moving and resizing on the track, and more than one room.
 
 Time spent: _to be filled in._

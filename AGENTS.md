@@ -10,9 +10,10 @@ Project-specific guidance for AI coding agents.
 - Business rules belong only in `src/domain/booking/booking.rules.ts`, shared by the UI and the MSW handlers.
 - UI code reaches the network only through `src/api/`, via `useBookings(date)`, `useBookingDays(dates)` and `useBookingMutations(reload)`.
 - Timeline geometry (pixels ↔ time) lives in `src/lib/timeline/`; components do not recompute it.
-- Never render `error.message` or a violation's `message`: use `getErrorMessage` / `localizeViolations` from `src/i18n/errorMessages.ts`.
+- Never render `error.message` or a violation's `message`: use `getErrorMessage` / `localizeViolations` from `src/i18n/errorMessages.ts`, passing `useLocale()`.
 - Forms validate with `validateBooking` → `localizeViolations` → `toFieldErrors`; use `isDateBookable` and `isBookingLocked` for disabled states.
-- Language: UI text, including errors, is Russian for now; rule and API messages are English.
+- Languages: English and Russian (`src/app/[lang]/`). No text literals in code: each folder keeps its own `en.json` and `ru.json`, read through `defineMessages` and `useMessages`; values go in `{name}` placeholders.
+- The API and rules answer in English; the UI translates by violation `code` or HTTP status.
 - Tests that depend on "now" call `freezeClock()` from `src/test/clock.ts`.
 - MSW 3: import from `msw/http` and `msw/utils/delay`; the option is `onUnhandledFrame`.
 - Before finishing, run `npm run verify` and `npm run build-storybook`.

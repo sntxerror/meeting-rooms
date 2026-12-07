@@ -31,7 +31,7 @@ const meta = {
       // Focusable, so the wide day can be scrolled by keyboard.
       <div
         role="region"
-        aria-label="Один день таймлайна"
+        aria-label="One day of the timeline"
         // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
         tabIndex={0}
         style={{ overflowX: "auto" }}
@@ -75,7 +75,7 @@ export const DropRejected: Story = {
     draggedId: "seed-wrapup",
     dragPreview: {
       target: { ...upcoming, start: "12:15", end: "12:45" },
-      problem: "Это время пересекается с другой бронью",
+      problem: "This time overlaps another booking",
     },
   },
 };

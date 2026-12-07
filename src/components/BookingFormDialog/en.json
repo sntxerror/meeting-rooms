@@ -1,0 +1,16 @@
+{
+  "editHeading": "Edit booking",
+  "newHeading": "New booking",
+  "conflictTitle": "This time is already taken",
+  "conflictDescription": "The booking list has been refreshed and your input is kept. Choose another time.",
+  "failureTitle": "Could not save",
+  "date": "Date",
+  "start": "Start",
+  "end": "End",
+  "title": "Title",
+  "description": "Description",
+  "delete": "Delete",
+  "cancel": "Cancel",
+  "save": "Save",
+  "create": "Book"
+}

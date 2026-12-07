@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw/http";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -6,13 +6,14 @@ import { db } from "@/mocks/db";
 import { server } from "@/mocks/node";
 import { mockScenarios } from "@/mocks/scenarios";
 import { FREE_DAY, TODAY, TOMORROW, YESTERDAY, freezeClock } from "@/test/clock";
+import { renderInRussian } from "@/test/render";
 import { BookingScheduler } from "./BookingScheduler";
 
 freezeClock();
 
 function setup(initialDate?: string) {
   const user = userEvent.setup();
-  render(<BookingScheduler initialDate={initialDate} />);
+  renderInRussian(<BookingScheduler initialDate={initialDate} />);
   return user;
 }
 

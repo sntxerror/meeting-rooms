@@ -1,0 +1,6 @@
+{
+  "title": "Cancel meeting?",
+  "description": "“{title}” will stay on the timeline but end at {time}. The room will become free.",
+  "confirm": "Cancel meeting",
+  "cancel": "Keep it"
+}

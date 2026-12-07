@@ -39,6 +39,10 @@ import {
 } from "@/lib/timeline/scale";
 import styles from "./TimelineDay.module.css";
 import type { TimelineDayProps } from "./TimelineDay.types";
+import { useLocale, useMessages } from "@/i18n/LocaleProvider";
+import { defineMessages, format } from "@/i18n/messages";
+import en from "./en.json";
+import ru from "./ru.json";
 
 const OPENING = toMinutes(WORKDAY_START);
 const CLOSING = toMinutes(WORKDAY_END);
@@ -63,6 +67,8 @@ function getStatus(booking: Booking, now: Date): BookingBlockStatus {
     : BookingBlockStatus.Past;
 }
 
+const messages = defineMessages({ en, ru });
+
 export function TimelineDay({
   date,
   day,
@@ -78,6 +84,8 @@ export function TimelineDay({
   onDragStart,
   className,
 }: TimelineDayProps) {
+  const locale = useLocale();
+  const t = useMessages(messages);
   const [hover, setHover] = useState<TimeRange | null>(null);
   /**
    * Releasing a drag over free space also "clicks" the lane, so a click counts
@@ -126,13 +134,14 @@ export function TimelineDay({
     <section
       className={clsx(styles.day, isToday && styles.today, className)}
       style={geometry}
-      aria-label={formatDay(date)}
+      aria-label={formatDay(date, locale)}
       aria-busy={isLoading}
       data-date={date}
     >
       <h2 className={styles.heading}>
         <span className={styles.date}>
-          {formatDay(date)} {isToday && <span className={styles.badge}>сегодня</span>}
+          {formatDay(date, locale)}{" "}
+          {isToday && <span className={styles.badge}>{t.today}</span>}
         </span>
       </h2>
 
@@ -197,6 +206,7 @@ export function TimelineDay({
             <span>
               {formatDuration(
                 toMinutes(dragPreview.target.end) - toMinutes(dragPreview.target.start),
+                locale,
               )}
             </span>
             {dragPreview.problem && <span>{dragPreview.problem}</span>}
@@ -205,14 +215,19 @@ export function TimelineDay({
 
         {isLoading && (
           <div className={styles.state}>
-            <Spinner size="md" aria-label={`Загрузка: ${formatDay(date)}`} />
+            <Spinner
+              size="md"
+              aria-label={format(t.loading, { day: formatDay(date, locale) })}
+            />
           </div>
         )}
         {error && (
           <div className={styles.state} role="alert">
-            <span>Не удалось загрузить брони. {getErrorMessage(error)}</span>
+            <span>
+              {format(t.loadFailed, { reason: getErrorMessage(error, locale) })}
+            </span>
             <Button
-              label="Повторить"
+              label={t.retry}
               size="sm"
               icon={<RotateCw aria-hidden size={16} />}
               onClick={onRetry}
@@ -220,7 +235,7 @@ export function TimelineDay({
           </div>
         )}
         {isReady && bookings.length === 0 && !dragPreview && (
-          <p className={styles.empty}>Броней нет</p>
+          <p className={styles.empty}>{t.empty}</p>
         )}
       </div>
 

@@ -2,6 +2,25 @@
 
 Notable changes to the project, newest first.
 
+## 2026-12-07: English and Russian
+
+### Added
+
+- English and Russian versions at `/en/` and `/ru/`, with an EN/RU switch in the
+  header. The choice is remembered, and `/` redirects to it. A first visit gets
+  Russian if that is the browser's primary language, and English otherwise.
+- Text in `en.json` and `ru.json` next to the components and modules that use it,
+  including rule and API messages.
+- A language selector in the Storybook toolbar.
+
+### Changed
+
+- English is the default language; before, the interface was Russian only.
+
+### Fixed
+
+- The loading spinner is centred on the screen.
+
 ## 2026-12-07: Timeline interface
 
 ### Added

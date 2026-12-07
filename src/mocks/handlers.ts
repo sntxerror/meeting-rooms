@@ -1,6 +1,7 @@
 import { http, HttpResponse } from "msw/http";
 import { delay } from "msw/utils/delay";
 import type { ApiErrorBody } from "@/api/api.types";
+import { apiMessages } from "@/api/messages";
 import { BookingRuleCode } from "@/domain/booking/booking.enums";
 import {
   getEarlyEnd,
@@ -31,8 +32,8 @@ const errorResponse = (
   violations?: BookingViolation[],
 ) => HttpResponse.json<ApiErrorBody>({ message, violations }, { status });
 
-const notFound = () => errorResponse(404, "Booking not found");
-const invalidBody = () => errorResponse(400, "Invalid request body");
+const notFound = () => errorResponse(404, apiMessages.en.bookingNotFound);
+const invalidBody = () => errorResponse(400, apiMessages.en.invalidBody);
 const locked = () => errorResponse(422, lockedViolation.message, [lockedViolation]);
 
 async function readJsonObject(request: Request): Promise<Record<string, unknown> | null> {
@@ -81,7 +82,7 @@ export const handlers = [
     await delay(LATENCY_MS);
     const date = new URL(request.url).searchParams.get("date");
     if (!date || !isValidDate(date)) {
-      return errorResponse(400, "A valid date (YYYY-MM-DD) is required");
+      return errorResponse(400, apiMessages.en.dateRequired);
     }
     return HttpResponse.json(db.listByDate(date));
   }),

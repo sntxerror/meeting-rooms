@@ -1,0 +1,5 @@
+{
+  "loading": "Loading",
+  "mockFailedTitle": "Could not start the mock API",
+  "mockFailedDescription": "The browser needs Service Worker support (HTTPS or localhost)."
+}

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { bookingsApi } from "@/api/bookings.api";
 import { ApiError } from "@/api/errors";
+import { apiMessages } from "@/api/messages";
 import type { BookingDraft } from "@/domain/booking/booking.types";
 
 /**
@@ -21,7 +22,9 @@ export function useBookingMutations(onSettled: () => void) {
       await action();
       return true;
     } catch (cause) {
-      setError(cause instanceof ApiError ? cause : new ApiError("Unexpected error", 0));
+      setError(
+        cause instanceof ApiError ? cause : new ApiError(apiMessages.en.unexpected, 0),
+      );
       return false;
     } finally {
       setSubmitting(false);

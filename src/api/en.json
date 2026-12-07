@@ -1,0 +1,10 @@
+{
+  "unreachable": "Cannot reach the server",
+  "invalidResponse": "Invalid response from the server",
+  "serverError": "Server error ({status})",
+  "bookingNotFound": "Booking not found",
+  "invalidBody": "Invalid request body",
+  "dateRequired": "A valid date (YYYY-MM-DD) is required",
+  "loadFailed": "Failed to load bookings",
+  "unexpected": "Unexpected error"
+}

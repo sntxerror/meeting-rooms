@@ -23,11 +23,12 @@ export type BookingValidationContext = {
 export type BookingRule = {
   code: BookingRuleCode;
   field: keyof BookingDraft;
-  message: string;
   isViolated: (draft: BookingDraft, context: BookingValidationContext) => boolean;
 };
 
-export type BookingViolation = Pick<BookingRule, "code" | "field" | "message">;
+export type BookingViolation = Pick<BookingRule, "code" | "field"> & {
+  message: string;
+};
 
 export type BookingFieldErrors = Partial<Record<keyof BookingDraft, string>>;
 

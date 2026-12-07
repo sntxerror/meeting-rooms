@@ -14,7 +14,6 @@ import { TimelineToolbar } from "@/components/TimelineToolbar";
 import {
   DEFAULT_DURATION_MINUTES,
   WORKDAY_START,
-  ROOM_NAME,
 } from "@/domain/booking/booking.constants";
 import {
   isBookingLocked,
@@ -22,7 +21,12 @@ import {
   suggestNewBooking,
   validateBooking,
 } from "@/domain/booking/booking.rules";
-import type { Booking, BookingDraft, TimeRange } from "@/domain/booking/booking.types";
+import type {
+  Booking,
+  BookingDraft,
+  BookingViolation,
+  TimeRange,
+} from "@/domain/booking/booking.types";
 import { shiftDate, toISODate, toMinutes, toTime } from "@/domain/booking/time";
 import { useBookingDays } from "@/hooks/useBookingDays";
 import { useBookingMutations } from "@/hooks/useBookingMutations";
@@ -34,13 +38,21 @@ import { includeDate, rangeAround } from "@/lib/timeline/range";
 import { windowAround } from "@/lib/timeline/scale";
 import styles from "./BookingScheduler.module.css";
 import type { BookingSchedulerProps, FormRequest } from "./BookingScheduler.types";
+import { useLocale, useMessages } from "@/i18n/LocaleProvider";
+import { defineMessages } from "@/i18n/messages";
+import en from "./en.json";
+import ru from "./ru.json";
 
 const FALLBACK_SLOT: TimeRange = {
   start: WORKDAY_START,
   end: toTime(toMinutes(WORKDAY_START) + DEFAULT_DURATION_MINUTES),
 };
 
+const messages = defineMessages({ en, ru });
+
 export function BookingScheduler({ initialDate }: BookingSchedulerProps) {
+  const locale = useLocale();
+  const t = useMessages(messages);
   const { now, refresh: refreshClock } = useClock();
   const today = toISODate(now);
   const [date, setDate] = useState(initialDate ?? today);
@@ -50,7 +62,7 @@ export function BookingScheduler({ initialDate }: BookingSchedulerProps) {
   const [viewing, setViewing] = useState<Booking | null>(null);
   const [deleting, setDeleting] = useState<Booking | null>(null);
   const [ending, setEnding] = useState<Booking | null>(null);
-  const [refusal, setRefusal] = useState<string | null>(null);
+  const [refusal, setRefusal] = useState<BookingViolation | null>(null);
 
   const isTouch = useMediaQuery("(pointer: coarse)");
   const isCompact = useMediaQuery(COMPACT_QUERY);
@@ -62,7 +74,9 @@ export function BookingScheduler({ initialDate }: BookingSchedulerProps) {
   ]);
   // Drag and delete; the form has its own, to keep its errors inside it.
   const actions = useBookingMutations(reload);
-  const failure = actions.error ? getErrorMessage(actions.error) : refusal;
+  const failure = actions.error
+    ? getErrorMessage(actions.error, locale)
+    : refusal && localizeViolations([refusal], locale)[0]?.message;
 
   function clearFailure() {
     setRefusal(null);
@@ -141,15 +155,13 @@ export function BookingScheduler({ initialDate }: BookingSchedulerProps) {
     if (actions.isSubmitting) return;
     clearFailure();
 
-    const [violation] = localizeViolations(
-      validateBooking(target, {
-        now: new Date(),
-        existing: days[target.date]?.bookings ?? [],
-        editingId: booking.id,
-      }),
-    );
+    const [violation] = validateBooking(target, {
+      now: new Date(),
+      existing: days[target.date]?.bookings ?? [],
+      editingId: booking.id,
+    });
     if (violation) {
-      setRefusal(violation.message);
+      setRefusal(violation);
       return;
     }
 
@@ -167,7 +179,7 @@ export function BookingScheduler({ initialDate }: BookingSchedulerProps) {
     : {};
 
   return (
-    <section className={styles.root} aria-label="Бронирование переговорной">
+    <section className={styles.root} aria-label={t.label}>
       <TimelineToolbar
         date={date}
         today={today}
@@ -178,7 +190,7 @@ export function BookingScheduler({ initialDate }: BookingSchedulerProps) {
       {failure && (
         <Banner
           status="error"
-          title="Бронь не изменена"
+          title={t.failureTitle}
           description={failure}
           isDismissable
           onDismiss={clearFailure}
@@ -188,7 +200,7 @@ export function BookingScheduler({ initialDate }: BookingSchedulerProps) {
       <div className={styles.stage}>
         <div inert={viewing !== null}>
           <BookingTimeline
-            roomName={ROOM_NAME}
+            roomName={t.roomName}
             range={range}
             days={days}
             now={now}

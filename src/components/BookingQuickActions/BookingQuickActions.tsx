@@ -4,9 +4,15 @@ import { Text } from "@astryxdesign/core/Text";
 import { clsx } from "clsx";
 import { CircleStop, Pencil, Trash2 } from "lucide-react";
 import { toMinutes } from "@/domain/booking/time";
-import { formatDay, formatDuration, UNTITLED } from "@/lib/timeline/format";
+import { formatDay, formatDuration, getUntitled } from "@/lib/timeline/format";
 import styles from "./BookingQuickActions.module.css";
 import type { BookingQuickActionsProps } from "./BookingQuickActions.types";
+import { useLocale, useMessages } from "@/i18n/LocaleProvider";
+import { defineMessages } from "@/i18n/messages";
+import en from "./en.json";
+import ru from "./ru.json";
+
+const messages = defineMessages({ en, ru });
 
 export function BookingQuickActions({
   booking,
@@ -16,7 +22,9 @@ export function BookingQuickActions({
   onEnd,
   className,
 }: BookingQuickActionsProps) {
-  const { date, start, end, title = UNTITLED, description } = booking;
+  const locale = useLocale();
+  const t = useMessages(messages);
+  const { date, start, end, title = getUntitled(locale), description } = booking;
 
   return (
     <div className={clsx(styles.root, className)}>
@@ -24,23 +32,23 @@ export function BookingQuickActions({
         <div className={styles.heading}>
           <Text weight="semibold">{title}</Text>
           <Text type="supporting" color="secondary">
-            {formatDay(date)}, {start}–{end} ·{" "}
-            {formatDuration(toMinutes(end) - toMinutes(start))}
+            {formatDay(date, locale)}, {start}–{end} ·{" "}
+            {formatDuration(toMinutes(end) - toMinutes(start), locale)}
           </Text>
         </div>
         {!isLocked && (
           <div className={styles.actions}>
             <IconButton
-              label="Редактировать"
-              tooltip="Редактировать"
+              label={t.edit}
+              tooltip={t.edit}
               variant="ghost"
               size="sm"
               icon={<Pencil aria-hidden size={16} />}
               onClick={() => onEdit(booking)}
             />
             <IconButton
-              label="Удалить"
-              tooltip="Удалить"
+              label={t.delete}
+              tooltip={t.delete}
               variant="ghost"
               size="sm"
               icon={<Trash2 aria-hidden size={16} />}
@@ -56,7 +64,7 @@ export function BookingQuickActions({
       )}
       {onEnd && (
         <Button
-          label="Отменить встречу"
+          label={t.end}
           icon={<CircleStop aria-hidden size={16} />}
           onClick={() => onEnd(booking)}
         />

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { bookingsApi } from "@/api/bookings.api";
 import { ApiError } from "@/api/errors";
+import { apiMessages } from "@/api/messages";
 import type { Booking } from "@/domain/booking/booking.types";
 import type { BookingDay } from "./useBookingDays.types";
 
@@ -42,7 +43,7 @@ export function useBookingDays(dates: readonly string[]) {
             [],
             error instanceof ApiError
               ? error
-              : new ApiError("Failed to load bookings", 0),
+              : new ApiError(apiMessages.en.loadFailed, 0),
           ),
       );
     }

@@ -7,6 +7,7 @@ import {
   WORKDAY_START,
 } from "./booking.constants";
 import { BookingEdge, BookingRuleCode, RoomState } from "./booking.enums";
+import { getViolationMessage } from "./booking.messages";
 import type {
   Booking,
   BookingDraft,
@@ -43,19 +44,16 @@ const formatRules: readonly BookingRule[] = [
   {
     code: BookingRuleCode.InvalidDate,
     field: "date",
-    message: "Enter a valid date",
     isViolated: ({ date }) => !isValidDate(date),
   },
   {
     code: BookingRuleCode.InvalidStart,
     field: "start",
-    message: "Enter a valid start time",
     isViolated: ({ start }) => !isValidTime(start),
   },
   {
     code: BookingRuleCode.InvalidEnd,
     field: "end",
-    message: "Enter a valid end time",
     isViolated: ({ end }) => !isValidTime(end),
   },
 ];
@@ -64,43 +62,36 @@ const businessRules: readonly BookingRule[] = [
   {
     code: BookingRuleCode.StartOutsideWorkday,
     field: "start",
-    message: `Start must be within ${WORKDAY_START}–${WORKDAY_END}`,
     isViolated: ({ start }) => isOutsideWorkday(start),
   },
   {
     code: BookingRuleCode.EndOutsideWorkday,
     field: "end",
-    message: `End must be within ${WORKDAY_START}–${WORKDAY_END}`,
     isViolated: ({ end }) => isOutsideWorkday(end),
   },
   {
     code: BookingRuleCode.StartNotBeforeEnd,
     field: "end",
-    message: "End must be later than start",
     isViolated: (draft) => duration(draft) <= 0,
   },
   {
     code: BookingRuleCode.TooShort,
     field: "end",
-    message: `Minimum duration is ${MIN_DURATION_MINUTES} minutes`,
     isViolated: (draft) => duration(draft) > 0 && duration(draft) < MIN_DURATION_MINUTES,
   },
   {
     code: BookingRuleCode.TooLong,
     field: "end",
-    message: `Maximum duration is ${MAX_DURATION_MINUTES / 60} hours`,
     isViolated: (draft) => duration(draft) > MAX_DURATION_MINUTES,
   },
   {
     code: BookingRuleCode.InPast,
     field: "start",
-    message: "Cannot book time in the past",
     isViolated: ({ date, start }, { now }) => hasStarted(date, start, now),
   },
   {
     code: BookingRuleCode.Overlap,
     field: "start",
-    message: "This time overlaps another booking",
     // An empty or reversed range is reported by StartNotBeforeEnd alone.
     isViolated: (draft, { existing, editingId }) =>
       duration(draft) > 0 &&
@@ -113,6 +104,12 @@ const businessRules: readonly BookingRule[] = [
   },
 ];
 
+// The API speaks English; clients translate by `code`.
+const toViolation = (
+  code: BookingRuleCode,
+  field: keyof BookingDraft,
+): BookingViolation => ({ code, field, message: getViolationMessage(code, "en")! });
+
 function applyRules(
   rules: readonly BookingRule[],
   draft: BookingDraft,
@@ -120,7 +117,7 @@ function applyRules(
 ): BookingViolation[] {
   return rules
     .filter((rule) => rule.isViolated(draft, context))
-    .map(({ code, field, message }) => ({ code, field, message }));
+    .map(({ code, field }) => toViolation(code, field));
 }
 
 /** Single source of truth for both the UI and the mock server. */
@@ -165,17 +162,9 @@ export function getEarlyEnd(booking: Pick<Booking, "start">, now: Date): string 
   return toTime(Math.max(minutesOfDay(now), toMinutes(booking.start) + 1));
 }
 
-export const notOngoingViolation: BookingViolation = {
-  code: BookingRuleCode.NotOngoing,
-  field: "date",
-  message: "Only a meeting in progress can be cancelled",
-};
+export const notOngoingViolation = toViolation(BookingRuleCode.NotOngoing, "date");
 
-export const lockedViolation: BookingViolation = {
-  code: BookingRuleCode.Locked,
-  field: "date",
-  message: "Past bookings cannot be changed",
-};
+export const lockedViolation = toViolation(BookingRuleCode.Locked, "date");
 
 export function isDateBookable(date: string, now: Date): boolean {
   const latestStart = toTime(toMinutes(WORKDAY_END) - MIN_DURATION_MINUTES);

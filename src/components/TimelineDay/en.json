@@ -1,0 +1,7 @@
+{
+  "today": "today",
+  "loading": "Loading: {day}",
+  "loadFailed": "Could not load bookings. {reason}",
+  "retry": "Retry",
+  "empty": "No bookings"
+}

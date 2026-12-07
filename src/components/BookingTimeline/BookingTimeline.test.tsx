@@ -1,9 +1,10 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { rangeAround } from "@/lib/timeline/range";
 import { HOUR_WIDTH, windowAround } from "@/lib/timeline/scale";
 import { NOW, TODAY, TOMORROW, freezeClock } from "@/test/clock";
 import { seedBookings } from "@/test/fixtures";
+import { renderInRussian } from "@/test/render";
 import { BookingTimeline } from "./BookingTimeline";
 
 freezeClock();
@@ -22,7 +23,7 @@ const days = Object.fromEntries(
 function setup() {
   const onMove = vi.fn();
   const onShowDate = vi.fn();
-  render(
+  renderInRussian(
     <BookingTimeline
       roomName="Переговорная #001"
       range={rangeAround(TODAY)}

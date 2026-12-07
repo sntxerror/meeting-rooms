@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { bookingsApi } from "@/api/bookings.api";
 import { ApiError } from "@/api/errors";
+import { apiMessages } from "@/api/messages";
 import type { Booking } from "@/domain/booking/booking.types";
 
 type Result = {
@@ -25,7 +26,7 @@ export function useBookings(date: string) {
       (error: unknown) => {
         if (controller.signal.aborted) return;
         const apiError =
-          error instanceof ApiError ? error : new ApiError("Failed to load bookings", 0);
+          error instanceof ApiError ? error : new ApiError(apiMessages.en.loadFailed, 0);
         setResult({ date, key, bookings: [], error: apiError });
       },
     );

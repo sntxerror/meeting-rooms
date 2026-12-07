@@ -1,20 +1,40 @@
-const dayFormat = new Intl.DateTimeFormat("ru-RU", {
-  weekday: "short",
-  day: "numeric",
-  month: "long",
-});
+import { INTL_LOCALES, type Locale } from "@/i18n/config";
+import { defineMessages, format } from "@/i18n/messages";
+import en from "./en.json";
+import ru from "./ru.json";
 
-export function formatDay(date: string): string {
-  return dayFormat.format(new Date(`${date}T00:00`));
+const messages = defineMessages({ en, ru });
+
+const createDayFormat = (locale: Locale) =>
+  new Intl.DateTimeFormat(INTL_LOCALES[locale], {
+    weekday: "short",
+    day: "numeric",
+    month: "long",
+  });
+
+const dayFormats: Record<Locale, Intl.DateTimeFormat> = {
+  en: createDayFormat("en"),
+  ru: createDayFormat("ru"),
+};
+
+export function formatDay(date: string, locale: Locale): string {
+  return dayFormats[locale].format(new Date(`${date}T00:00`));
 }
 
-export function formatDuration(minutes: number): string {
+export function formatDuration(minutes: number, locale: Locale): string {
   const hours = Math.floor(minutes / 60);
   const rest = minutes % 60;
-  return [hours && `${hours} ч`, rest && `${rest} мин`].filter(Boolean).join(" ");
+  return [
+    hours && format(messages[locale].hours, { hours }),
+    rest && format(messages[locale].minutes, { minutes: rest }),
+  ]
+    .filter(Boolean)
+    .join(" ");
 }
 
-export const UNTITLED = "Без названия";
+export function getUntitled(locale: Locale): string {
+  return messages[locale].untitled;
+}
 
 /**
  * One-line preview of a description, cut at a word boundary with an ellipsis.

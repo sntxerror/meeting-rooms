@@ -12,6 +12,12 @@ import { shiftDate } from "@/domain/booking/time";
 import { COMPACT_QUERY } from "@/lib/media";
 import styles from "./TimelineToolbar.module.css";
 import type { TimelineToolbarProps } from "./TimelineToolbar.types";
+import { useMessages } from "@/i18n/LocaleProvider";
+import { defineMessages } from "@/i18n/messages";
+import en from "./en.json";
+import ru from "./ru.json";
+
+const messages = defineMessages({ en, ru });
 
 export function TimelineToolbar({
   date,
@@ -20,13 +26,14 @@ export function TimelineToolbar({
   onCreate,
   className,
 }: TimelineToolbarProps) {
+  const t = useMessages(messages);
   const isCompact = useMediaQuery(COMPACT_QUERY);
 
   return (
     <div className={clsx(styles.root, className)}>
       <div className={styles.date}>
         <DateInput
-          label="Дата"
+          label={t.date}
           isLabelHidden
           value={date as ISODateString}
           onChange={(value) => value && onDateChange(value)}
@@ -36,15 +43,15 @@ export function TimelineToolbar({
       </div>
       <div className={styles.navigation}>
         <IconButton
-          label="Предыдущий день"
-          tooltip="Предыдущий день"
+          label={t.previousDay}
+          tooltip={t.previousDay}
           icon={<ChevronLeft aria-hidden size={20} />}
           onClick={() => onDateChange(shiftDate(date, -1))}
         />
-        <Button label="Сегодня" onClick={() => onDateChange(today)} />
+        <Button label={t.today} onClick={() => onDateChange(today)} />
         <IconButton
-          label="Следующий день"
-          tooltip="Следующий день"
+          label={t.nextDay}
+          tooltip={t.nextDay}
           icon={<ChevronRight aria-hidden size={20} />}
           onClick={() => onDateChange(shiftDate(date, 1))}
         />
@@ -54,7 +61,7 @@ export function TimelineToolbar({
       ) : (
         <div className={styles.create}>
           <Button
-            label="Новая бронь"
+            label={t.create}
             variant="primary"
             icon={<Plus aria-hidden size={20} />}
             onClick={onCreate}

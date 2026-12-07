@@ -1,10 +1,11 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { upcoming } from "@/test/fixtures";
+import { renderInRussian } from "@/test/render";
 import { BookingQuickActions } from "./BookingQuickActions";
 
 function names(isLocked: boolean, onEnd?: () => void) {
-  render(
+  renderInRussian(
     <BookingQuickActions
       booking={upcoming}
       isLocked={isLocked}

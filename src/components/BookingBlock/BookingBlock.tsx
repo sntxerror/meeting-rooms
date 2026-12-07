@@ -7,10 +7,16 @@ import { useRef, type KeyboardEvent, type MouseEvent, type PointerEvent } from "
 import { BookingQuickActions } from "@/components/BookingQuickActions";
 import { BookingEdge } from "@/domain/booking/booking.enums";
 import { toMinutes } from "@/domain/booking/time";
-import { formatDuration, toExcerpt, UNTITLED } from "@/lib/timeline/format";
+import { formatDuration, getUntitled, toExcerpt } from "@/lib/timeline/format";
 import { BookingBlockStatus } from "./BookingBlock.enums";
 import styles from "./BookingBlock.module.css";
 import type { BookingBlockProps } from "./BookingBlock.types";
+import { useLocale, useMessages } from "@/i18n/LocaleProvider";
+import { defineMessages, format } from "@/i18n/messages";
+import en from "./en.json";
+import ru from "./ru.json";
+
+const messages = defineMessages({ en, ru });
 
 export function BookingBlock({
   booking,
@@ -26,11 +32,13 @@ export function BookingBlock({
   onDragStart,
   className,
 }: BookingBlockProps) {
-  const { start, end, title = UNTITLED, description } = booking;
+  const locale = useLocale();
+  const t = useMessages(messages);
+  const { start, end, title = getUntitled(locale), description } = booking;
   const isLocked = status !== BookingBlockStatus.Upcoming;
   const isDraggable = !isLocked && onDragStart !== undefined;
   const excerpt = toExcerpt(description);
-  const duration = formatDuration(toMinutes(end) - toMinutes(start));
+  const duration = formatDuration(toMinutes(end) - toMinutes(start), locale);
   const isOngoing = status === BookingBlockStatus.Ongoing;
 
   const pressedAt = useRef(0);
@@ -82,7 +90,7 @@ export function BookingBlock({
     >
       <span className={styles.content}>
         <span className={styles.title}>
-          {isLocked && <Lock size={14} aria-label="Нельзя изменить" />}
+          {isLocked && <Lock size={14} aria-label={t.locked} />}
           {title}
         </span>
         <span className={styles.time}>
@@ -107,7 +115,7 @@ export function BookingBlock({
 
   return (
     <HoverCard
-      label={`Действия с бронью «${title}»`}
+      label={format(t.actions, { title })}
       // `false` also closes a card that is already open; `isEnabled` would not.
       isOpen={isHoverDisabled ? false : undefined}
       focusTrigger="always"
