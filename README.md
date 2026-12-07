@@ -7,6 +7,47 @@ Next.js app with a mocked API.
 
 **Storybook:** <https://sntxerror.github.io/meeting-rooms/storybook/>
 
+**Repository:** <https://github.com/sntxerror/meeting-rooms>
+
+**Кратко по-русски** (подробности ниже на английском)
+
+Запуск (Node.js ≥ 22.12):
+
+```bash
+npm install
+npm run dev      # http://localhost:3000
+npm run verify   # формат, линтер, типы, тесты, сборка
+```
+
+- **Сделано:** таймлайн с выбором даты; создание, редактирование и удаление
+  броней; все бизнес-правила из задания в одном модуле, общем для UI и mock API
+  (MSW); состояния загрузки, пустое, ошибки и отправки формы; обработка `409` с
+  сохранением ввода и обновлением списка; адаптивность и базовая доступность;
+  Storybook.
+- **Сверх задания:** интернационализация (английская и русская версии, `/en/` и
+  `/ru/`, переключатель в шапке), перетаскивание и растягивание броней, остановка
+  идущей встречи. Добавлено поле оисания встречи и сделана 15-минутная сетка в таймлайне.
+- **CI/CD:** GitHub Actions на каждый pull request и push в `main` запускает
+  Prettier, ESLint, проверку типов, тесты Vitest и сборку приложения и
+  Storybook. Деплой на GitHub Pages идёт только из `main` и только после
+  успешных проверок.
+- **Не сделано:** перемещение и изменение длительности с клавиатуры прямо на
+  таймлайне (время меняется в форме), не добавлено несколько переговорных. Данные хранятся только в памяти и сбрасываются при перезагрузке.
+- **Как увидеть конфликт:** открыть
+  [демо с `?mock=conflict`](https://sntxerror.github.io/meeting-rooms/?mock=conflict)
+  и создать бронь.
+- **Потраченное время:** около 4 часов (7 декабря 2026, с 17:37 до 21:30).
+
+**Переписка с AI** (Claude Code):
+
+1. [Каркас проекта, mock API и правила](.chat/session-1.md)
+2. [Деплой Storybook вместе с сайтом](.chat/session-2-storybook.md)
+3. [Интерфейс и его отладка](.chat/session-3-ui.md)
+4. [Английская и русская версии](.chat/session-4-i18n.md)
+
+Часть переписки велась на английском, а во время работы над интерфейсом мы
+перешли на русский. На результат это не повлияло.
+
 ## Run
 
 Requires Node.js ≥ 22.12 (`.nvmrc` pins 24).
@@ -185,4 +226,4 @@ started bookings; English and Russian; tests and Storybook stories.
 
 Not done: keyboard-only moving and resizing on the track, and more than one room.
 
-Time spent: _to be filled in._
+Time spent: about 4 hours (15:37–19:30 Israel time, 7 December 2026).
