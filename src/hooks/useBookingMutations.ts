@@ -37,5 +37,6 @@ export function useBookingMutations(onSettled: () => void) {
     update: (id: string, patch: Partial<BookingDraft>) =>
       run(() => bookingsApi.update(id, patch)),
     remove: (id: string) => run(() => bookingsApi.remove(id)),
+    end: (id: string) => run(() => bookingsApi.end(id)),
   };
 }

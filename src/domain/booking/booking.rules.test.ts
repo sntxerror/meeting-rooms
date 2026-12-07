@@ -1,9 +1,21 @@
+import { toMinutes } from "./time";
 import { describe, expect, it } from "vitest";
 import { NOW, TODAY, TOMORROW, YESTERDAY } from "@/test/clock";
-import { BookingRuleCode as Code } from "./booking.enums";
+import { BookingEdge, BookingRuleCode as Code, RoomState } from "./booking.enums";
 import {
+  findFreeSlot,
+  getEarlyEnd,
+  getEndOptions,
+  getRoomStatus,
+  getStartOptions,
   isBookingLocked,
+  isBookingOngoing,
   isDateBookable,
+  resizeRange,
+  moveStart,
+  snapStart,
+  suggestNewBooking,
+  suggestSlot,
   toFieldErrors,
   validateBooking,
 } from "./booking.rules";
@@ -16,9 +28,10 @@ function codes(
   end: string,
   { date = TOMORROW, now = NOW, editingId = undefined as string | undefined } = {},
 ) {
-  return validateBooking({ date, start, end }, { now, existing, editingId }).map(
-    ({ code }) => code,
-  );
+  return validateBooking(
+    { date, start, end, title: "Sync" },
+    { now, existing, editingId },
+  ).map(({ code }) => code);
 }
 
 describe("input format", () => {
@@ -71,7 +84,6 @@ describe("rule 2: start < end", () => {
   it.each([
     ["10:00", "10:00"],
     ["12:00", "11:00"],
-    // Inside the existing booking: still no bogus overlap.
     ["11:30", "11:30"],
   ])("rejects %s–%s with that violation only", (start, end) => {
     expect(codes(start, end)).toEqual([Code.StartNotBeforeEnd]);
@@ -170,12 +182,202 @@ describe("isDateBookable", () => {
 
 describe("toFieldErrors", () => {
   it("keeps the first message of each field", () => {
-    const draft: BookingDraft = { date: TOMORROW, start: "08:00", end: "18:30" };
+    const draft: BookingDraft = {
+      date: TOMORROW,
+      start: "08:00",
+      end: "18:30",
+      title: "Sync",
+    };
     const violations = validateBooking(draft, { now: NOW, existing });
 
     expect(toFieldErrors(violations)).toEqual({
       start: "Start must be within 09:00–18:00",
       end: "End must be within 09:00–18:00",
+    });
+  });
+});
+
+describe("snapStart", () => {
+  it.each([
+    [10 * 60 + 7, 60, 10 * 60],
+    [10 * 60 + 8, 60, 10 * 60 + 15],
+    [8 * 60, 60, 9 * 60],
+    [20 * 60, 60, 17 * 60],
+  ])("%i for %i minutes → %i", (minutes, duration, expected) => {
+    expect(snapStart(minutes, duration)).toBe(expected);
+  });
+});
+
+describe("suggestSlot and findFreeSlot", () => {
+  const context = { now: NOW, existing };
+
+  it("offers an hour, shortened to fit before the next booking", () => {
+    expect(suggestSlot(TOMORROW, 13 * 60, context)).toEqual({
+      start: "13:00",
+      end: "14:00",
+    });
+    expect(suggestSlot(TOMORROW, 10 * 60 + 30, context)).toEqual({
+      start: "10:30",
+      end: "11:00",
+    });
+  });
+
+  it.each([
+    ["a gap under 30 minutes", TOMORROW, 10 * 60 + 45],
+    ["a taken time", TOMORROW, 11 * 60 + 15],
+    ["a past time", TODAY, 10 * 60],
+  ])("offers nothing at %s", (_name, date, start) => {
+    expect(suggestSlot(date, start, context)).toBeNull();
+  });
+
+  it("finds the first slot still open", () => {
+    expect(findFreeSlot(TODAY, context)).toEqual({ start: "12:00", end: "13:00" });
+    expect(findFreeSlot(YESTERDAY, context)).toBeNull();
+  });
+});
+
+describe("getRoomStatus", () => {
+  const bookings: Booking[] = [
+    { id: "a", date: TODAY, start: "11:30", end: "12:30" },
+    { id: "b", date: TODAY, start: "12:30", end: "13:00" },
+    { id: "c", date: TODAY, start: "15:00", end: "16:00" },
+  ];
+  const at = (time: string) => getRoomStatus(new Date(`${TODAY}T${time}`), bookings);
+
+  it("is busy until the end of back-to-back bookings", () => {
+    expect(at("12:00")).toEqual({ state: RoomState.Busy, until: "13:00" });
+  });
+
+  it("is free until the next booking, or until closing", () => {
+    expect(at("14:00")).toEqual({ state: RoomState.Free, until: "15:00" });
+    expect(at("16:00")).toEqual({ state: RoomState.Free, until: "18:00" });
+  });
+
+  it.each(["08:59", "18:00"])("is closed at %s", (time) => {
+    expect(at(time)).toEqual({ state: RoomState.Closed });
+  });
+});
+
+describe("time dropdowns (existing 11:00–12:00 tomorrow, now 12:00 today)", () => {
+  const context = { now: NOW, existing };
+  const open = (options: { time: string; isAvailable: boolean }[]) =>
+    options.filter(({ isAvailable }) => isAvailable).map(({ time }) => time);
+  const times = (options: { time: string }[]) => options.map(({ time }) => time);
+
+  it("lists starts every 15 minutes from opening to the last possible one", () => {
+    const options = times(getStartOptions(TOMORROW, context));
+
+    expect(options.slice(0, 3)).toEqual(["09:00", "09:15", "09:30"]);
+    expect(options.at(-1)).toBe("17:30");
+  });
+
+  it("disables starts that clash with a booking", () => {
+    const available = open(getStartOptions(TOMORROW, context));
+
+    expect(available).toContain("10:30");
+    expect(available).not.toContain("10:45");
+    expect(available).not.toContain("11:45");
+    expect(available).toContain("12:00");
+  });
+
+  it("disables past starts today", () => {
+    expect(open(getStartOptions(TODAY, context))[0]).toBe("12:00");
+  });
+
+  it("lists ends from 30 minutes to 2 hours after the start", () => {
+    const options = times(getEndOptions(TOMORROW, "13:00", context));
+
+    expect(options[0]).toBe("13:30");
+    expect(options.at(-1)).toBe("15:00");
+  });
+
+  it("stops at closing time and keeps ends on the grid", () => {
+    expect(times(getEndOptions(TOMORROW, "17:10", context))).toEqual(["17:45", "18:00"]);
+  });
+
+  it("disables ends that run into the next booking", () => {
+    expect(open(getEndOptions(TOMORROW, "10:00", context))).toEqual([
+      "10:30",
+      "10:45",
+      "11:00",
+    ]);
+  });
+
+  it.each([
+    ["keeps the duration", "13:00", { start: "13:00", end: "14:30" }],
+    ["shortens before a booking", "10:00", { start: "10:00", end: "11:00" }],
+    ["stops at closing time", "17:00", { start: "17:00", end: "18:00" }],
+  ])("moving the start %s", (_name, start, expected) => {
+    const range = { start: "14:00", end: "15:30" };
+
+    expect(moveStart(TOMORROW, range, start, context)).toEqual(expected);
+  });
+});
+
+describe("ending a meeting early", () => {
+  const meeting = { date: TODAY, start: "11:00", end: "13:00" };
+  const at = (time: string) => new Date(`${TODAY}T${time}`);
+
+  it.each([
+    ["10:59", false],
+    ["11:00:30", true],
+    ["12:59", true],
+    ["13:00", false],
+  ])("is in progress at %s: %s", (time, expected) => {
+    expect(isBookingOngoing(meeting, at(time))).toBe(expected);
+  });
+
+  it("ends at the current minute", () => {
+    expect(getEarlyEnd(meeting, at("12:07:45"))).toBe("12:07");
+  });
+
+  it("keeps at least a minute when cancelled right away", () => {
+    expect(getEarlyEnd(meeting, at("11:00:30"))).toBe("11:01");
+  });
+});
+
+describe("resizing", () => {
+  const range = { start: "12:00", end: "13:00" };
+
+  it.each([
+    [BookingEdge.End, "13:37", "12:00", "13:30"],
+    [BookingEdge.End, "17:00", "12:00", "14:00"],
+    [BookingEdge.End, "11:00", "12:00", "12:30"],
+    [BookingEdge.Start, "11:23", "11:30", "13:00"],
+    [BookingEdge.Start, "09:00", "11:00", "13:00"],
+    [BookingEdge.Start, "14:00", "12:30", "13:00"],
+  ])("moves the %s edge to %s: %s–%s", (edge, to, start, end) => {
+    expect(resizeRange(range, edge, toMinutes(to))).toEqual({ start, end });
+  });
+
+  it("stays within the workday", () => {
+    const first = { start: "09:30", end: "10:00" };
+    const last = { start: "17:00", end: "17:30" };
+
+    expect(resizeRange(first, BookingEdge.Start, 0).start).toBe("09:00");
+    expect(resizeRange(last, BookingEdge.End, 24 * 60).end).toBe("18:00");
+  });
+});
+
+describe("suggestNewBooking", () => {
+  const none = () => [];
+  const at = (time: string) => new Date(`${TODAY}T${time}`);
+
+  it("keeps a coming day that is on screen", () => {
+    expect(suggestNewBooking("2030-02-01", at("12:00"), none)).toEqual({
+      date: "2030-02-01",
+      slot: { start: "09:00", end: "10:00" },
+    });
+  });
+
+  it.each([TODAY, "2030-01-02"])("gives today when looking at %s", (date) => {
+    expect(suggestNewBooking(date, at("12:00"), none)).toMatchObject({ date: TODAY });
+  });
+
+  it("gives tomorrow once today is over", () => {
+    expect(suggestNewBooking(TODAY, at("18:30"), none)).toEqual({
+      date: TOMORROW,
+      slot: { start: "09:00", end: "10:00" },
     });
   });
 });

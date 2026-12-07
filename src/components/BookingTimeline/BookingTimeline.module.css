@@ -1,0 +1,52 @@
+.root {
+  display: grid;
+  grid-template-columns: 13rem minmax(0, 1fr);
+  overflow: hidden;
+  border: var(--border-width) solid var(--color-border-emphasized);
+  border-radius: var(--radius-container);
+  background: var(--color-background-surface);
+}
+
+.track {
+  border-inline-end: var(--border-width) solid var(--color-border-emphasized);
+}
+
+.viewport {
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+}
+
+.viewport:focus-visible {
+  outline: var(--spacing-0-5) solid var(--color-accent);
+  outline-offset: calc(var(--spacing-0-5) * -1);
+}
+
+.strip {
+  display: flex;
+  width: max-content;
+}
+
+.canvas {
+  display: flex;
+}
+
+.isDragging,
+.isDragging * {
+  cursor: grabbing !important;
+}
+
+.isResizing,
+.isResizing * {
+  cursor: ew-resize !important;
+}
+
+@media (max-width: 40rem) {
+  .root {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .track {
+    border-inline-end: 0;
+    border-block-end: var(--border-width) solid var(--color-border-emphasized);
+  }
+}

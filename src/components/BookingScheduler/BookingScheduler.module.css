@@ -1,0 +1,17 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+  min-width: 0;
+}
+
+.stage {
+  position: relative;
+  min-width: 0;
+}
+
+.panel {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+}

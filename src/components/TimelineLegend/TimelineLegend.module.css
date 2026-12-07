@@ -1,0 +1,76 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-2);
+}
+
+.toggle {
+  text-decoration-style: dashed;
+  text-underline-offset: var(--spacing-1);
+}
+
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-1) var(--spacing-4);
+  margin: 0;
+  padding: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  list-style: none;
+}
+
+/* `display: flex` would otherwise beat the `hidden` attribute. */
+.list[hidden] {
+  display: none;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1-5);
+}
+
+.swatch {
+  width: var(--spacing-3);
+  height: var(--spacing-3);
+  border: var(--border-width) solid var(--color-border-emphasized);
+  border-radius: var(--radius-inner);
+}
+
+.free {
+  background: var(--color-background-surface);
+}
+
+.off {
+  background:
+    repeating-linear-gradient(
+      135deg,
+      var(--color-border-emphasized) 0 var(--border-width),
+      transparent var(--border-width) var(--spacing-1)
+    ),
+    var(--color-background-muted);
+}
+
+.upcoming {
+  background: var(--color-background-blue);
+  border-color: var(--color-border-blue);
+}
+
+.ongoing {
+  background: var(--color-background-green);
+  border-color: var(--color-border-green);
+}
+
+.past {
+  background: var(--color-background-gray);
+  border-color: var(--color-border-gray);
+}
+
+.now {
+  width: var(--spacing-0-5);
+  border: 0;
+  border-radius: 0;
+  background: var(--color-error);
+}

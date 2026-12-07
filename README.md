@@ -43,7 +43,8 @@ plugins in `eslint-config-next` do not support the newer majors yet.
 src/
   app/          routes, root layout, global CSS
   components/   UI, one folder per component
-  hooks/        data hooks (UI ↔ API)
+  hooks/        data hooks (UI ↔ API), drag and clock
+  lib/          timeline geometry and display formatting (pure TypeScript)
   i18n/         Russian text for error codes
   api/          HTTP client and bookings endpoints
   domain/       booking types, time helpers, validation rules (pure TypeScript)
@@ -61,39 +62,84 @@ components → hooks → api → fetch ──► MSW handlers → in-memory stor
   (via the hooks). To use a real one, set `NEXT_PUBLIC_API_MOCKING=disabled`
   and `NEXT_PUBLIC_API_URL`.
 - **One set of rules.** `domain/booking/booking.rules.ts` holds a declarative
-  array used by the mock server and, next, by the booking form.
+  array used by the mock server, the booking form and drag and drop.
 - **Component files.** `Name.tsx`, `Name.module.css`, `Name.stories.tsx`,
   `Name.types.ts`, `Name.enums.ts` (the last two when needed; ESLint enforces it).
-- **Seed data** is relative to today: touching bookings, minimum and maximum
-  durations, both ends of the workday, an untitled booking, one yesterday, and
-  two tomorrow so something stays editable late in the day.
-  Data lives in memory and resets on reload.
+- **Seed data** is relative to today and spans from three days back to five days
+  ahead, with the day after tomorrow left free. It includes touching bookings,
+  minimum and maximum durations, both ends of the workday and an untitled
+  booking. Data lives in memory and resets on reload.
+
+## Using the timeline
+
+The room is one horizontal track, like in an audio editor. Hours outside the
+workday are compressed and hatched, past time is shaded, and a red line marks
+the current time. "Сегодня" (and opening the page) puts that line 30% from the
+left edge, so most of the view shows what is still ahead.
+
+| Action     | How                                                                             |
+| ---------- | ------------------------------------------------------------------------------- |
+| Other days | scroll (wheel, trackpad, swipe, arrow keys), arrow buttons, "Сегодня", calendar |
+| Create     | "Новая бронь", or click free time on the track                                  |
+| Details    | hover, focus or tap a booking; on narrow screens it covers the timeline         |
+| Edit       | pencil icon, double-click, or Enter                                             |
+| Close form | "Отмена", Escape, or a click outside it; unsaved input is dropped               |
+| Delete     | trash icon, Delete key, or the edit form; always asks first                     |
+| Cancel     | for a meeting in progress: its card, or the Delete key; asks first              |
+| Move       | mouse drag, snapped to 15 minutes, also across days; Escape cancels             |
+| Resize     | mouse drag of a side edge: 15-minute steps, 30 minutes to 2 hours               |
+
+Start and end are picked from lists in 15-minute steps, with taken and past
+times disabled. On narrow screens "Новая бронь" becomes a floating "+" button.
+It always works: from a past day or today it offers today, or tomorrow once today
+is full or over. The legend is hidden until asked for.
+
+Scrolling covers a week back and a week ahead. "Прошлые дни" and "Показать
+больше" at the ends add more, until "Сегодня" restores the limits. The calendar
+jumps to any date.
+
+Dragging and resizing are off on touch screens, so that they never compete with
+scrolling. There, and from the keyboard, the time is changed in the edit form.
 
 ## API contract and rules
 
-| Request                    | Success | Errors                     |
-| -------------------------- | ------- | -------------------------- |
-| `GET /api/bookings?date=`  | `200`   | `400`                      |
-| `POST /api/bookings`       | `201`   | `400`, `409`, `422`        |
-| `PATCH /api/bookings/:id`  | `200`   | `400`, `404`, `409`, `422` |
-| `DELETE /api/bookings/:id` | `204`   | `404`, `422`               |
+| Request                      | Success | Errors                     |
+| ---------------------------- | ------- | -------------------------- |
+| `GET /api/bookings?date=`    | `200`   | `400`                      |
+| `POST /api/bookings`         | `201`   | `400`, `409`, `422`        |
+| `PATCH /api/bookings/:id`    | `200`   | `400`, `404`, `409`, `422` |
+| `DELETE /api/bookings/:id`   | `204`   | `404`, `422`               |
+| `POST /api/bookings/:id/end` | `200`   | `404`, `422`               |
 
 Errors are `{ message, violations? }` in English; each violation has a `code`,
 a `field` and a `message`. `409` means the only problem is an overlap.
 
 Interpretations of the assignment:
 
+- Bookings have an optional `description` on top of the suggested type. The
+  track shows a shortened preview; the full text is in the hover card, or in the
+  panel on narrow screens.
+- The form and drag and drop use a 15-minute grid. The API itself accepts any
+  minute.
 - Bookings are within 09:00–18:00, last 30 minutes to 2 hours, and may touch
   but not overlap. There is no fixed slot grid.
 - A slot is past once its start time has gone by.
 - A booking that has started, including one in progress, cannot be edited or
   deleted (`422`, `BOOKING_LOCKED`). Upcoming ones can.
+- A meeting in progress can be cancelled. It stays on record and ends at the
+  server's current time (`422`, `NOT_ONGOING` otherwise), which may make it
+  shorter than the 30-minute minimum.
 - API and error messages are English. The UI is Russian for now and translates
   errors by violation `code` (by HTTP status when there is none).
 
 **Simulating a surprise conflict:** open the app with `?mock=conflict`. The first
 create (or move to another time) then returns `409`, and "another user's"
 booking appears in that slot.
+
+## Theme
+
+`src/theme/bookingTheme.ts` is Astryx `theme-neutral` with a 16px base size. After
+editing it, run `npm run theme:build` and commit the generated files.
 
 ## Configuration
 
@@ -113,11 +159,12 @@ and Storybook under `/storybook/`.
 
 ## Status
 
-Done: project setup, CI/CD, mock API, validation rules, data hooks for reading
-and writing (including conflict handling), their tests, and a read-only
-prototype (date picker, list, loading, empty and error states).
+Done: project setup, CI/CD, mock API, validation rules, and the timeline UI with
+create, edit, delete, cancel, drag and drop and resizing; loading, empty, error
+and submitting states; conflict handling; disabled states for past time and
+started bookings; tests and Storybook stories.
 
-Not done yet: the create, edit and delete UI (time selection, form validation
-messages, disabled states for past time and locked bookings, conflict message).
+Not done: keyboard-only moving and resizing on the track, more than one room, and
+a final choice of UI language.
 
 Time spent: _to be filled in._

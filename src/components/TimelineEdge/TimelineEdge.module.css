@@ -1,0 +1,7 @@
+.root {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-background-muted);
+}

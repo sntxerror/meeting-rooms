@@ -21,9 +21,9 @@ export const violationMessages: Record<BookingRuleCode, string> = {
   [BookingRuleCode.InPast]: "Нельзя бронировать прошедшее время",
   [BookingRuleCode.Overlap]: "Это время пересекается с другой бронью",
   [BookingRuleCode.Locked]: "Прошедшие брони нельзя изменить",
+  [BookingRuleCode.NotOngoing]: "Отменить можно только идущую встречу",
 };
 
-/** Run client-side or server violations through this before showing them. */
 export function localizeViolations(
   violations: readonly BookingViolation[],
 ): BookingViolation[] {
@@ -34,7 +34,6 @@ export function localizeViolations(
   }));
 }
 
-/** For failures that carry no violation code. */
 function statusMessage(status: number): string {
   if (status === 0) return "Не удалось связаться с сервером";
   if (status < 400) return "Некорректный ответ сервера";
@@ -43,7 +42,6 @@ function statusMessage(status: number): string {
   return `Ошибка сервера (${status})`;
 }
 
-/** Banner text for a failed request: by violation code, else by HTTP status. */
 export function getErrorMessage({ status, violations }: ApiError): string {
   const code = violations[0]?.code;
   return (code && violationMessages[code]) || statusMessage(status);

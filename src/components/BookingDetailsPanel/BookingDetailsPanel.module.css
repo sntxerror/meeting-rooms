@@ -1,0 +1,84 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+  border: var(--border-width) solid var(--color-border-emphasized);
+  border-radius: var(--radius-container);
+  padding: var(--spacing-4);
+  background: var(--color-background-surface);
+  box-shadow: var(--shadow-med);
+}
+
+.root:focus-visible {
+  outline: var(--spacing-0-5) solid var(--color-accent);
+  outline-offset: calc(var(--spacing-0-5) * -1);
+}
+
+/*
+ * Out of the flow, so they take no width from the content: each is centred on a
+ * side border, half over the padding and half over the page margin.
+ */
+.arrow {
+  position: absolute;
+  inset-block-start: 50%;
+  display: flex;
+  border-radius: var(--radius-full);
+  background: var(--color-background-surface);
+}
+
+.arrow button {
+  border-radius: var(--radius-full);
+}
+
+.previous {
+  inset-inline-start: 0;
+  translate: -50% -50%;
+}
+
+.next {
+  inset-inline-end: 0;
+  translate: 50% -50%;
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--spacing-3);
+}
+
+.title {
+  min-width: 0;
+  margin: 0;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+.details {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--spacing-3);
+  min-height: 0;
+  overflow-wrap: anywhere;
+}
+
+.description {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  margin: 0;
+  white-space: pre-line;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-2);
+}
+
+.actions > * {
+  flex: 1 1 auto;
+}

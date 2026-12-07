@@ -2,6 +2,41 @@
 
 Notable changes to the project, newest first.
 
+## 2026-12-07: Timeline interface
+
+### Added
+
+- Horizontal timeline with compressed and hatched non-working hours, shaded past
+  time, a current-time line and the room's live status. It scrolls a week back
+  and a week ahead, with buttons for more days.
+- Bookings drawn as blocks with title, time, a shortened description and
+  duration; text that does not fit fades out. A hover card shows the full
+  details, with edit and delete buttons until the meeting starts.
+- Mouse drag and drop, and resizing by the side edges, in 15-minute steps with a
+  preview that says why a spot is not allowed. Both are off on touch screens.
+- Create and edit form with field errors, start and end picked from 15-minute
+  lists, and deletion with a confirmation. Input is kept after a rejected
+  request, including a conflict. A click outside the form closes it.
+- A meeting in progress can be cancelled: it stays and ends at that moment
+  (`POST /api/bookings/:id/end`).
+- On narrow screens: a booking opens over the timeline, with arrows to step
+  through the meetings; a floating "+" button; full-width date controls.
+- A legend of the colours, shown on request.
+- Optional booking `description` in the type, API and sample data.
+- Sample bookings from three days back to five days ahead.
+- `useBookingDays` for loading a run of dates.
+- Storybook stories for every new component, and tests for the main flows.
+
+### Changed
+
+- An "mrooms" logo replaces the page heading.
+- The room is named "Переговорная #001".
+- Larger type, through a theme that extends `theme-neutral`.
+
+### Removed
+
+- The read-only prototype (`BookingList`, `BookingsPreview`).
+
 ## 2026-12-07: Storybook on GitHub Pages
 
 ### Added

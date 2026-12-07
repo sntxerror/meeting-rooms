@@ -1,7 +1,6 @@
 import type { Booking, BookingDraft } from "@/domain/booking/booking.types";
 import { createSeedBookings } from "./seed";
 
-/** In-memory store. State lives until the page reloads. */
 let bookings: Booking[] = createSeedBookings();
 
 export const db = {

@@ -1,0 +1,30 @@
+.line {
+  position: absolute;
+  inset-block: 0;
+  z-index: 3;
+  width: var(--spacing-0-5);
+  background: var(--color-error);
+  pointer-events: none;
+  translate: -50% 0;
+  transition: left var(--duration-slow) linear;
+}
+
+.label {
+  position: absolute;
+  inset-block-start: var(--spacing-1);
+  inset-inline-start: 50%;
+  padding: 0 var(--spacing-1-5);
+  border-radius: var(--radius-full);
+  background: var(--color-error);
+  color: var(--color-on-error);
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--font-weight-semibold);
+  translate: -50% 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .line {
+    transition: none;
+  }
+}

@@ -9,6 +9,17 @@ export enum BookingRuleCode {
   TooLong = "TOO_LONG",
   InPast = "IN_PAST",
   Overlap = "OVERLAP",
-  /** The booking being changed or deleted has already started. */
   Locked = "BOOKING_LOCKED",
+  NotOngoing = "NOT_ONGOING",
+}
+
+export enum BookingEdge {
+  Start = "start",
+  End = "end",
+}
+
+export enum RoomState {
+  Free = "free",
+  Busy = "busy",
+  Closed = "closed",
 }

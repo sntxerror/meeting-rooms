@@ -8,7 +8,8 @@ Project-specific guidance for AI coding agents.
 - Styling is **CSS Modules** + `clsx`, using Astryx tokens (`var(--spacing-*)`, `var(--color-*)`). Plain elements with a module class are fine for layout. No StyleX or Tailwind.
 - Each component lives in `src/components/Name/` with `Name.tsx`, `Name.module.css`, `Name.stories.tsx`, `index.ts`, plus `Name.types.ts` and `Name.enums.ts` when it has types or enums.
 - Business rules belong only in `src/domain/booking/booking.rules.ts`, shared by the UI and the MSW handlers.
-- UI code reaches the network only through `src/api/`, via `useBookings(date)` and `useBookingMutations(reload)`.
+- UI code reaches the network only through `src/api/`, via `useBookings(date)`, `useBookingDays(dates)` and `useBookingMutations(reload)`.
+- Timeline geometry (pixels ↔ time) lives in `src/lib/timeline/`; components do not recompute it.
 - Never render `error.message` or a violation's `message`: use `getErrorMessage` / `localizeViolations` from `src/i18n/errorMessages.ts`.
 - Forms validate with `validateBooking` → `localizeViolations` → `toFieldErrors`; use `isDateBookable` and `isBookingLocked` for disabled states.
 - Language: UI text, including errors, is Russian for now; rule and API messages are English.

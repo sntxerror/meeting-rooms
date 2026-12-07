@@ -15,6 +15,7 @@ describe("bookingsApi", () => {
       date: FREE_DAY,
       start: "10:00",
       end: "11:00",
+      title: "Sync",
     });
     await bookingsApi.update(created.id, { end: "11:30" });
     expect(await bookingsApi.list(FREE_DAY)).toEqual([{ ...created, end: "11:30" }]);
@@ -24,17 +25,29 @@ describe("bookingsApi", () => {
   });
 
   it("clears a title passed as undefined, and keeps one not passed", async () => {
-    await bookingsApi.update("seed-untitled", { title: "Draft" });
+    await bookingsApi.update("seed-wrapup", { title: "Draft" });
 
-    const kept = await bookingsApi.update("seed-untitled", { start: "17:00" });
+    const kept = await bookingsApi.update("seed-wrapup", { start: "17:00" });
     expect(kept.title).toBe("Draft");
 
-    const cleared = await bookingsApi.update("seed-untitled", { title: undefined });
+    const cleared = await bookingsApi.update("seed-wrapup", { title: undefined });
     expect(cleared).not.toHaveProperty("title");
   });
 
+  it("stores a description and clears it when passed as undefined", async () => {
+    const saved = await bookingsApi.update("seed-wrapup", {
+      description: "  Agenda  ",
+    });
+    expect(saved.description).toBe("Agenda");
+
+    const cleared = await bookingsApi.update("seed-wrapup", {
+      description: undefined,
+    });
+    expect(cleared).not.toHaveProperty("description");
+  });
+
   it("exposes status and violations of a conflict", async () => {
-    const taken = { date: TODAY, start: "17:30", end: "18:00" };
+    const taken = { date: TODAY, start: "17:30", end: "18:00", title: "Sync" };
 
     await expect(bookingsApi.create(taken)).rejects.toMatchObject({
       name: "ApiError",

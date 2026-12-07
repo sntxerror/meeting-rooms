@@ -1,0 +1,40 @@
+.root {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: var(--spacing-3);
+}
+
+.date {
+  width: min(100%, 16rem);
+}
+
+.navigation {
+  display: flex;
+  gap: var(--spacing-2);
+}
+
+.create {
+  justify-self: end;
+}
+
+/* Keep in step with COMPACT_QUERY. */
+@media (max-width: 48rem) {
+  .root {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-4);
+  }
+
+  .date {
+    width: 100%;
+  }
+
+  .navigation {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+  }
+
+  .navigation > :nth-child(2) {
+    width: 100%;
+  }
+}

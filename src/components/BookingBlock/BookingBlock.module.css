@@ -1,0 +1,156 @@
+.block {
+  --block-fill: var(--color-background-blue);
+  --block-edge: var(--color-border-blue);
+
+  position: absolute;
+  inset-block: var(--spacing-2);
+  z-index: 1;
+  display: flex;
+  align-items: stretch;
+  overflow: hidden;
+  border: var(--border-width) solid var(--color-background-surface);
+  border-radius: var(--radius-element);
+  padding: 0;
+  background:
+    linear-gradient(var(--block-edge), var(--block-edge)) top / 100% var(--spacing-1)
+      no-repeat,
+    var(--block-fill);
+  color: var(--color-text-primary);
+  font: inherit;
+  text-align: start;
+  cursor: default;
+  user-select: none;
+  transition:
+    box-shadow var(--duration-fast),
+    opacity var(--duration-fast),
+    left var(--duration-medium),
+    translate var(--duration-fast);
+}
+
+.block:focus-visible {
+  box-shadow: var(--shadow-med);
+}
+
+.block:focus-visible {
+  outline: var(--spacing-0-5) solid var(--color-accent);
+  outline-offset: var(--spacing-0-5);
+}
+
+.ongoing {
+  --block-fill: var(--color-background-green);
+  --block-edge: var(--color-border-green);
+}
+
+.past {
+  --block-fill: var(--color-background-gray);
+  --block-edge: var(--color-border-gray);
+
+  color: var(--color-text-secondary);
+}
+
+.draggable {
+  cursor: grab;
+}
+
+.dragging {
+  opacity: 0.35;
+}
+
+.content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  padding: var(--spacing-2);
+  overflow: hidden;
+}
+
+.title,
+.time,
+.duration {
+  flex: none;
+  overflow: hidden;
+  white-space: nowrap;
+  mask-image: linear-gradient(to right, black calc(100% - var(--spacing-4)), transparent);
+}
+
+.title {
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
+}
+
+.title svg {
+  display: inline;
+  margin-inline-end: var(--spacing-1);
+  vertical-align: -0.1em;
+}
+
+.time,
+.duration {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.description {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+  margin-block-start: var(--spacing-1);
+  font-size: var(--font-size-sm);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  mask-image: linear-gradient(
+    to bottom,
+    black calc(100% - var(--spacing-5)),
+    transparent
+  );
+}
+
+.duration {
+  margin-block-start: auto;
+}
+
+.handle {
+  position: absolute;
+  inset-block: 0;
+  width: var(--spacing-2);
+  cursor: ew-resize;
+}
+
+.startEdge {
+  inset-inline-start: 0;
+}
+
+.endEdge {
+  inset-inline-end: 0;
+}
+
+.handle::after {
+  content: "";
+  position: absolute;
+  inset-block: 35%;
+  inset-inline: calc(50% - var(--spacing-0-5) / 2);
+  border-radius: var(--radius-full);
+  background: var(--color-text-secondary);
+  opacity: 0;
+  transition: opacity var(--duration-fast);
+}
+
+.handle:hover::after {
+  opacity: 0.6;
+}
+
+/* Lift only under a real pointer: after a tap it would stay stuck. */
+@media (hover: hover) {
+  .block:hover {
+    box-shadow: var(--shadow-med);
+    translate: 0 calc(var(--spacing-0-5) * -1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .block {
+    transition: none;
+  }
+}

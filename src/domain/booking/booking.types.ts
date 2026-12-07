@@ -1,4 +1,4 @@
-import type { BookingRuleCode } from "./booking.enums";
+import type { BookingRuleCode, RoomState } from "./booking.enums";
 
 export type Booking = {
   id: string;
@@ -9,16 +9,14 @@ export type Booking = {
   /** HH:mm */
   end: string;
   title?: string;
+  description?: string;
 };
 
 export type BookingDraft = Omit<Booking, "id">;
 
 export type BookingValidationContext = {
-  /** Injected so that rules stay pure and testable. */
   now: Date;
-  /** Bookings the draft is checked against. */
   existing: readonly Booking[];
-  /** Id of the booking being edited, so it does not conflict with itself. */
   editingId?: string;
 };
 
@@ -31,5 +29,14 @@ export type BookingRule = {
 
 export type BookingViolation = Pick<BookingRule, "code" | "field" | "message">;
 
-/** First message per form field. */
 export type BookingFieldErrors = Partial<Record<keyof BookingDraft, string>>;
+
+export type TimeRange = Pick<Booking, "start" | "end">;
+
+export type TimeOption = {
+  time: string;
+  isAvailable: boolean;
+};
+
+export type RoomStatus =
+  { state: RoomState.Closed } | { state: RoomState.Free | RoomState.Busy; until: string };

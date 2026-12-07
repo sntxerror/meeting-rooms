@@ -1,0 +1,24 @@
+"use client";
+
+import { Button } from "@astryxdesign/core/Button";
+import { clsx } from "clsx";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { EDGE_WIDTH } from "@/lib/timeline/scale";
+import { TimelineEdgeSide } from "./TimelineEdge.enums";
+import styles from "./TimelineEdge.module.css";
+import type { TimelineEdgeProps } from "./TimelineEdge.types";
+
+export function TimelineEdge({ side, onClick, className }: TimelineEdgeProps) {
+  const isPast = side === TimelineEdgeSide.Past;
+  const Icon = isPast ? ChevronLeft : ChevronRight;
+
+  return (
+    <div className={clsx(styles.root, className)} style={{ width: EDGE_WIDTH }}>
+      <Button
+        label={isPast ? "Прошлые дни" : "Показать больше"}
+        icon={<Icon aria-hidden size={20} />}
+        onClick={onClick}
+      />
+    </div>
+  );
+}

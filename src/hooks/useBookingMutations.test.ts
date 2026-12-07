@@ -7,7 +7,7 @@ import { useBookings } from "./useBookings";
 
 freezeClock();
 
-const draft = { date: FREE_DAY, start: "10:00", end: "11:00" };
+const draft = { date: FREE_DAY, start: "10:00", end: "11:00", title: "Sync" };
 
 async function renderBooking() {
   const view = renderHook(() => {

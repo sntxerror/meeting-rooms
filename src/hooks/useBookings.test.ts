@@ -18,7 +18,6 @@ describe("useBookings", () => {
     await waitFor(() => expect(result.current.bookings).toHaveLength(3));
 
     rerender({ date: FREE_DAY });
-    // Yesterday's data must not flash under the new date.
     expect(result.current).toMatchObject({ isLoading: true, bookings: [] });
 
     await waitFor(() => expect(result.current.isLoading).toBe(false));

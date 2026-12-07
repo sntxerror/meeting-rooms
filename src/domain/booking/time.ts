@@ -35,6 +35,20 @@ export function addDays(date: Date, days: number): Date {
   return result;
 }
 
+export function shiftDate(date: string, days: number): string {
+  return toISODate(addDays(new Date(`${date}T00:00`), days));
+}
+
+/** Calendar days from `from` to `to`, unaffected by daylight saving. */
+export function diffDays(from: string, to: string): number {
+  const ms = new Date(`${to}T00:00`).getTime() - new Date(`${from}T00:00`).getTime();
+  return Math.round(ms / 86_400_000);
+}
+
+export function minutesOfDay(date: Date): number {
+  return date.getHours() * 60 + date.getMinutes();
+}
+
 /** Half-open intervals: touching boundaries do not overlap. */
 export function isOverlapping(
   a: { start: string; end: string },

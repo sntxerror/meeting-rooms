@@ -1,0 +1,12 @@
+.root {
+  position: fixed;
+  inset-block-end: calc(var(--spacing-4) + env(safe-area-inset-bottom));
+  inset-inline-end: calc(var(--spacing-4) + env(safe-area-inset-right));
+  z-index: 10;
+}
+
+.root button {
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: var(--radius-full);
+}

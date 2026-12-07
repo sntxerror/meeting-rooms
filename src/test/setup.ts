@@ -5,6 +5,14 @@ import { db } from "@/mocks/db";
 import { server } from "@/mocks/node";
 import { mockScenarios } from "@/mocks/scenarios";
 
+// jsdom does not implement modal dialogs; toggling `open` is enough for tests.
+HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+  this.open = true;
+};
+HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
+  this.open = false;
+};
+
 beforeAll(() => server.listen({ onUnhandledFrame: "error" }));
 
 afterEach(() => {
