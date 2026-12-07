@@ -138,7 +138,7 @@ booking appears in that slot.
 
 ## Theme
 
-`src/theme/bookingTheme.ts` is Astryx `theme-neutral` with a 16px base size. After
+`src/theme/mroomsTheme.ts` is Astryx `theme-neutral` with a 16px base size. After
 editing it, run `npm run theme:build` and commit the generated files.
 
 ## Configuration

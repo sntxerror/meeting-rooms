@@ -1,6 +1,6 @@
 /**
  * `theme-neutral` with larger type. After editing, run `npm run theme:build`
- * and commit the regenerated `booking.css`, `booking.js` and `booking.d.ts`.
+ * and commit the regenerated `mrooms.css`, `mrooms.js` and `mrooms.d.ts`.
  */
 import { defineTheme } from "@astryxdesign/core/theme";
 import { neutralTheme } from "@astryxdesign/theme-neutral";
@@ -11,8 +11,8 @@ const sans = {
     '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
 };
 
-export const bookingTheme = defineTheme({
-  name: "booking",
+export const mroomsTheme = defineTheme({
+  name: "mrooms",
   extends: neutralTheme,
   // `typography` replaces the parent's whole block, so the fonts are repeated.
   typography: {

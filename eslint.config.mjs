@@ -47,6 +47,6 @@ export default defineConfig([
     "storybook-static/**",
     "next-env.d.ts",
     "public/mockServiceWorker.js",
-    "src/theme/booking.*",
+    "src/theme/mrooms.*",
   ]),
 ]);

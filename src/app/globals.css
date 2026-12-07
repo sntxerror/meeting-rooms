@@ -2,7 +2,7 @@
 @import "@astryxdesign/theme-neutral/fonts.css";
 @import "@astryxdesign/core/reset.css";
 @import "@astryxdesign/core/astryx.css";
-@import "../theme/booking.css";
+@import "../theme/mrooms.css";
 
 body {
   min-height: 100dvh;
